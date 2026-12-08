@@ -20,4 +20,4 @@ $('#kp').innerHTML=[['Habits',H.length],['Check-ins this week',did+'/'+tot],['We
 $('#t').innerHTML='<tr><th>Habit</th>'+days.map(d=>`<th>${new Date(d+'T00:00').toLocaleDateString('en',{weekday:'short'})}</th>`).join('')+'<th>Streak</th><th></th></tr>'+H.map((h,i)=>`<tr><td>${E(h.n)}</td>${days.map(d=>`<td><input type="checkbox" data-i="${i}" data-d="${d}" ${h.done.includes(d)?'checked':''} aria-label="${E(h.n)} ${d}"></td>`).join('')}<td>${streak(h)} 🔥</td><td><button data-x="${i}">✕</button></td></tr>`).join('')||'<tr><td>Add your first habit above.</td></tr>';
 document.querySelectorAll('[data-d]').forEach(c=>c.onchange=()=>{const h=H[+c.dataset.i];h.done=c.checked?[...new Set([...h.done,c.dataset.d])]:h.done.filter(x=>x!==c.dataset.d);sv('ht1',H);draw()});document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{H.splice(+b.dataset.x,1);sv('ht1',H);draw()})}
 $('#add').onclick=()=>{const n=$('#n').value.trim();if(!n)return;H.push({n,done:[]});$('#n').value='';sv('ht1',H);draw()};draw();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

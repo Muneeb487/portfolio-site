@@ -24,4 +24,4 @@ $('#pres').onclick=()=>{cur=Math.min(parse().length-1,cur+1);render()};$('#ex').
 $('#pp').onclick=()=>{document.body.classList.add('printing');print();document.body.classList.remove('printing')};
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='technical-design-report.md';a.click()};
 $('#rs').onclick=()=>{if(confirm('Reset to the starter outline?')){md=DEF;$('#ed').value=md;try{localStorage.removeItem(K)}catch(x){}render()}};render();
-</script></body></html>
+</script><script src="../_cta.js"></script></body></html>

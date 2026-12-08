@@ -21,4 +21,4 @@ $('#sb').onclick=()=>{const o={};let ok=true;F.forEach(f=>{let v=$('#f_'+f.k).va
 $('#q').oninput=draw;$('#fl').onchange=draw;$('#sm').onclick=()=>{R=R.concat(SAMPLE);sv();draw()};$('#cl').onclick=()=>{if(confirm('Delete all records?')){R=[];sv();draw()}};
 $('#ex').onclick=()=>{const c=COLS.map(k=>F.find(f=>f.k===k).l).join(',')+'\n'+R.map(r=>COLS.map(k=>'"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='helpdesk-ticket-manager.csv';a.click()};
 draw();
-</script></body></html>
+</script><script src="../_cta.js"></script></body></html>

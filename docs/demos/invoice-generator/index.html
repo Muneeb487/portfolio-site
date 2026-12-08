@@ -21,4 +21,4 @@ document.querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{const l=L[+el.
 function draw(){const c=$('#cu').value,m=n=>c+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),sub=L.reduce((s,l)=>s+l.q*l.p,0),dc=sub*(+$('#dc').value||0)/100,tx=(sub-dc)*(+$('#tx').value||0)/100,tot=sub-dc+tx;
 $('#inv').innerHTML=`<h2 style="margin-top:0">Invoice ${E($('#no').value)}</h2><p><b>From:</b> ${E($('#fr').value||'—')}<br><b>To:</b> ${E($('#to').value||'—')}<br><b>Date:</b> ${$('#dt').value}</p><table><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Amount</th></tr>${L.map(l=>`<tr><td>${E(l.d)}</td><td>${l.q}</td><td>${m(l.p)}</td><td>${m(l.q*l.p)}</td></tr>`).join('')}</table><p style="text-align:right">Subtotal ${m(sub)}<br>${dc?`Discount −${m(dc)}<br>`:''}${tx?`Tax ${m(tx)}<br>`:''}<b style="font-size:1.3rem">Total ${m(tot)}</b></p>`}
 $('#al').onclick=()=>{L.push({d:'',q:1,p:0});sv('ig1',L);rows();draw()};['fr','to','no','dt','tx','dc','cu'].forEach(i=>$('#'+i).oninput=draw);$('#pr').onclick=()=>window.print();rows();draw();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

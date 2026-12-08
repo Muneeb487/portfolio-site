@@ -28,4 +28,4 @@ h+=`<div class="panel"><h3 style="margin-top:0">Welch two-sample t-test</h3><p>t
 if(n1===n2){const ma=mean(a),mb=mean(b);const sxy=a.reduce((s,x,i)=>s+(x-ma)*(b[i]-mb),0),sxx=a.reduce((s,x)=>s+(x-ma)**2,0),syy=b.reduce((s,x)=>s+(x-mb)**2,0),r=sxy/Math.sqrt(sxx*syy),tr=r*Math.sqrt((n1-2)/(1-r*r)),pr=tp(tr,n1-2),slope=sxy/sxx,ic=mb-slope*ma;
 h+=`<div class="panel"><h3 style="margin-top:0">Pearson correlation and linear regression (B on A)</h3><p>r = ${f(r)}, R² = ${f(r*r)}, p = ${f(pr)}.<br>Regression: B = ${f(ic)} + ${f(slope)} × A.</p></div>`}else h+='<p class="note">Correlation and regression need Sample A and B to have the same length.</p>'}
 $('#out').innerHTML=h};$('#go').click();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

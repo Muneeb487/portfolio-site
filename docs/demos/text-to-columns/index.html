@@ -30,4 +30,4 @@ const fns=OUTS.map(o=>{try{return new Function(...KEYS,'return ('+o[1]+')')}catc
 function run(){const v=KEYS.map(k=>{const el=$('#'+k);return KIND[k]==='num'?parseFloat(el.value):KIND[k]==='sel'?(isNaN(+el.value)?el.value:+el.value):el.value});
 $('#kp').innerHTML=OUTS.map((o,i)=>{let r='—';try{const x=fns[i](...v);r=typeof x==='number'?(Number.isFinite(x)?F[o[2]]?F[o[2]](x):String(x):'—'):String(x)}catch(e){r='—'}const sr=String(r);return '<div class="k"><b'+(sr.length>22?' style="font-size:.95rem;word-break:break-word;white-space:pre-wrap"':'')+'>'+sr.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b><span>'+o[0]+'</span></div>'}).join('')}
 KEYS.forEach(k=>$('#'+k).addEventListener('input',run));run();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

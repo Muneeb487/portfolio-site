@@ -22,4 +22,4 @@ $('#ch').innerHTML=line('T','#dc2626',15,50,'Temperature (°C)')+line('H','#4f46
 for(let i=0;i<N;i++)step();draw();setInterval(()=>{if(run){step();draw()}},1000);
 $('#pp').onclick=()=>{run=!run;$('#pp').textContent=run?'Pause':'Resume'};$('#sp').onclick=()=>{boost=14};
 $('#csv').onclick=()=>{const tx=['time,temp_c,humidity_pct,battery_v'].concat(D.map(d=>[d.ts,d.T.toFixed(2),d.H.toFixed(2),d.V.toFixed(3)].join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tx],{type:'text/csv'}));a.download='iot-log.csv';a.click()};
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

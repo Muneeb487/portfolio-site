@@ -26,4 +26,4 @@ const cols=[C[+$('#b1').value][2],C[+$('#b2').value][2],MUL[+$('#b3').value][2],
 ['b1','b2','b3','b4'].forEach(i=>$('#'+i).onchange=rc);rc();
 function dv(){const V=+$('#dv').value,a=+$('#d1').value,b=+$('#d2').value;$('#do').innerHTML=`Vout = <b>${fmt(V*b/(a+b))} V</b> &nbsp; (current ${fmt(V/(a+b)*1000)} mA)`}['dv','d1','d2'].forEach(i=>$('#'+i).oninput=dv);dv();
 function led(){const S=+$('#ls').value,F=+$('#lf').value,I=(+$('#lc').value||0)/1000;if(S<=F||!I){$('#lo').innerHTML='<span class="err">Supply voltage must exceed the LED forward voltage and current must be above 0.</span>';return}const R=(S-F)/I,E12=[10,12,15,18,22,27,33,39,47,56,68,82];let best=null;for(let d=0;d<=6;d++)for(const e of E12){const v=e*Math.pow(10,d);if(v>=R&&(best===null||v<best))best=v}$('#lo').innerHTML=`Calculated R = <b>${fmt(R)} Ω</b>. Next standard E12 value: <b>${fmt(best)} Ω</b>. Resistor power: <b>${fmt((S-F)*I*1000)} mW</b> (use at least ${fmt((S-F)*I*2000)} mW rating).`}['ls','lf','lc'].forEach(i=>$('#'+i).oninput=led);led();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

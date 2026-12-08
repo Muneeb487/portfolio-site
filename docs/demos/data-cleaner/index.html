@@ -24,4 +24,4 @@ $('#out').innerHTML='<table><tr>'+H.map(h=>`<th>${E(h)}</th>`).join('')+'</tr>'+
 $('#go').onclick=run;$('#f').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('#in').value=String(rd.result);run()};rd.readAsText(f)};
 $('#sm').onclick=()=>{$('#in').value='name,email,city\n  alice   JOHNSON ,Alice@Example.COM, Lahore\nbob smith,bob@example.com,Karachi\nALICE JOHNSON,alice@example.com,Lahore\n,,\n carol  de  silva ,CAROL@EXAMPLE.COM,  Islamabad\nbob smith,BOB@example.com,Karachi';run()};
 $('#dl').onclick=()=>{if(!clean.length)return;const t=clean.map(r=>r.map(q).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='cleaned.csv';a.click()};
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

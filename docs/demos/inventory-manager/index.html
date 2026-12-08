@@ -21,4 +21,4 @@ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=I.find(x
 $('#add').onclick=()=>{const n=$('#n').value.trim();if(!n)return;I.push({id:Date.now()+Math.random(),n,sk:$('#sk').value.trim()||'SKU-'+(I.length+1),q:Math.max(0,+$('#q').value||0),r:Math.max(0,+$('#r').value||0),pr:Math.max(0,+$('#pr').value||0)});['n','sk','q','r','pr'].forEach(k=>$('#'+k).value='');sv('im1',I);draw()};
 $('#sm').onclick=()=>{I=[['USB-C cable',120,40,3.5],['Wireless mouse',18,20,12],['Laptop stand',45,15,22],['HDMI adapter',6,10,8.25],['Webcam',0,5,34]].map((x,k)=>({id:k+1,n:x[0],sk:'SKU-10'+k,q:x[1],r:x[2],pr:x[3]}));sv('im1',I);draw()};
 $('#s').oninput=draw;$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const t=['SKU,Item,Qty,Reorder,UnitCost'].concat(I.map(x=>[x.sk,x.n,x.q,x.r,x.pr].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='inventory.csv';a.click()};draw();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

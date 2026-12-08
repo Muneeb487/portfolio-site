@@ -19,4 +19,4 @@ const warn=h.alg==='none'?'<p class="err">Algorithm is "none": the token is unsi
 $('#dj').onclick=dj;$('#sj').onclick=()=>{const e=o=>btoa(JSON.stringify(o)).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');$('#j').value=e({alg:'HS256',typ:'JWT'})+'.'+e({sub:'1234567890',name:'Sample User',role:'admin',iat:Math.floor(Date.now()/1000)-60,exp:Math.floor(Date.now()/1000)+3600})+'.c2FtcGxlLXNpZ25hdHVyZQ';dj()};
 $('#fm').onclick=()=>{try{$('#so').style.color='';$('#so').textContent=JSON.stringify(JSON.parse($('#s').value),null,2)}catch(e){$('#so').style.color='var(--r)';$('#so').textContent='Invalid JSON: '+e.message}};
 $('#mn').onclick=()=>{try{$('#so').style.color='';$('#so').textContent=JSON.stringify(JSON.parse($('#s').value))}catch(e){$('#so').style.color='var(--r)';$('#so').textContent='Invalid JSON: '+e.message}};
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

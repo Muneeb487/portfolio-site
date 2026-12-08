@@ -21,4 +21,4 @@ $('#kp').innerHTML=[['CTR',(d(cl,im)*100).toFixed(2)+'%'],['CPC',m(d(sp,cl))],['
 const aov=d(rv,cv);$('#be').textContent=cv?`Average order value ${m(aov)}. To break even at this CPA (${m(d(sp,cv))}) you need revenue per conversion of at least ${m(d(sp,cv))} (ignoring product costs). Break-even ROAS is 1.00× before costs; if your margin is 40%, you need ROAS of at least ${(1/0.4).toFixed(2)}×.`:'Enter conversions to see a break-even estimate.'}
 function utm(){let u;try{u=new URL($('#u').value)}catch(e){$('#ul').textContent='Enter a full URL starting with https://';return}u.searchParams.set('utm_source',$('#us').value.trim());u.searchParams.set('utm_medium',$('#um').value.trim());u.searchParams.set('utm_campaign',$('#uc').value.trim());$('#ul').textContent=u.toString()}
 ['sp','im','cl','cv','rv'].forEach(i=>$('#'+i).oninput=run);['u','us','um','uc'].forEach(i=>$('#'+i).oninput=utm);run();utm();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

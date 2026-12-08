@@ -25,4 +25,4 @@ const pk=[];for(let k=2;k<300;k++)if(mag[k]>mag[k-1]&&mag[k]>=mag[k+1]&&mag[k]>m
 $('#pk').innerHTML='<tr><th>Frequency</th><th>Amplitude</th><th>Order (× shaft speed)</th></tr>'+top.map(([k,v])=>`<tr><td>${k} Hz</td><td>${v.toFixed(3)}</td><td>${(k/f1).toFixed(2)}×</td></tr>`).join('');
 const h=[];const at=f=>mag[Math.round(f)]||0;if(at(2*f1)>0.5*at(f1))h.push('Strong 2× component: possible misalignment.');if(top.some(([k])=>Math.abs(k-f3)<2&&k!==f1&&k!==2*f1&&Math.abs(k/f1-Math.round(k/f1))>0.15))h.push(`Non-synchronous tone near ${f3} Hz: possible bearing defect frequency.`);$('#hint').textContent=h.length?'Fault hints (rule of thumb): '+h.join(' '):'No simple rule-of-thumb fault patterns detected. Healthy spectra are dominated by 1× shaft speed.'}
 ['f1','a1','a2','f3','a3','nz'].forEach(i=>$('#'+i).oninput=run);run();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

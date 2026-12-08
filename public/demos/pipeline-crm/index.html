@@ -67,4 +67,4 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset
 $('#reset').onclick=()=>{D=seed();save();render()};
 $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const t=['Name,Company,Stage,Value,Notes'].concat(D.map(d=>[d.name,d.company,d.stage,d.value,d.notes].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='deals.csv';a.click()};
 render();
-</script></body></html>
+</script><script src="../_cta.js"></script></body></html>

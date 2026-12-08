@@ -26,4 +26,4 @@ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{T=T.filter(t=>t.
 $('#add').onclick=()=>{const am=+$('#am').value;if(!$('#ds').value.trim()||!(am>0))return;T.push({id:Date.now()+Math.random(),ds:$('#ds').value.trim(),am,ty:$('#ty').value,ct:$('#ct').value,dt:$('#dt').value||new Date().toISOString().slice(0,10)});$('#ds').value='';$('#am').value='';sv();draw()};
 $('#bd').oninput=()=>{B=+$('#bd').value||0;sv();draw()};$('#clr').onclick=()=>{T=[];sv();draw()};
 $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const t=['Date,Description,Category,Type,Amount'].concat(T.map(x=>[x.dt,x.ds,x.ct,x.ty,x.am].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='budget.csv';a.click()};draw();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

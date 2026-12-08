@@ -33,4 +33,4 @@ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const id=+b.data
 $('#add').onclick=()=>{const name=$('#n').value.trim();if(!name)return;const id=Math.max(0,...A.map(a=>a.id))+1;A.push({id,name,dur:Math.max(1,+$('#d').value||1),cost:Math.max(0,+$('#c').value||0),pred:$('#p').value.split(',').map(x=>+x.trim()).filter(x=>x&&x!==id&&A.some(a=>a.id===x))});$('#n').value='';$('#p').value='';sv();draw()};
 $('#ex').onclick=()=>{A=[['Site mobilisation',5,8000,''],['Excavation',10,24000,'1'],['Foundations',15,60000,'2'],['Structure',30,180000,'3'],['MEP first fix',20,70000,'4'],['Facade',25,90000,'4'],['Internal finishes',20,55000,'5,6'],['Testing and handover',7,12000,'7']].map((x,i)=>({id:i+1,name:x[0],dur:x[1],cost:x[2],pred:x[3]?x[3].split(',').map(Number):[]}));sv();draw()};
 $('#clr').onclick=()=>{A=[];sv();draw()};draw();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

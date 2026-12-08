@@ -15,4 +15,4 @@ function run(){const va=+$('#va').value,ca=+$('#ca').value,vb=+$('#vb').value,cb
 const sa=Math.sqrt(pa*(1-pa)/va),sb=Math.sqrt(pb*(1-pb)/vb),sd=Math.sqrt(sa*sa+sb*sb),lo=(pb-pa-1.96*sd)*100,hi=(pb-pa+1.96*sd)*100;
 $('#kp').innerHTML=[['Rate A',(pa*100).toFixed(2)+'%'],['Rate B',(pb*100).toFixed(2)+'%'],['Relative lift',(lift>=0?'+':'')+lift.toFixed(1)+'%'],['z-score',z.toFixed(2)],['p-value',p<.0001?'<0.0001':p.toFixed(4)],['95% CI of difference',lo.toFixed(2)+' to '+hi.toFixed(2)+' pts']].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('');
 $('#rd').innerHTML=p<.05?`<p><b style="color:var(--g)">Statistically significant</b> at 95% confidence: ${pb>pa?'B beats A':'A beats B'}.</p>`:`<p><b>Not significant.</b> The difference could be chance. Keep testing or accept that there is no clear winner.</p>`}
-['va','ca','vb','cb'].forEach(i=>$('#'+i).oninput=run);run();</script></main></body></html>
+['va','ca','vb','cb'].forEach(i=>$('#'+i).oninput=run);run();</script></main><script src="../_cta.js"></script></body></html>

@@ -19,4 +19,4 @@ $('#kp').innerHTML=`<div class="k"><b>${r.toFixed(2)}:1</b><span>Contrast ratio<
 $('#sw').onclick=()=>{const a=$('#fg').value;$('#fg').value=$('#bg').value;$('#bg').value=a;draw()};
 $('#fx').onclick=()=>{const bg=$('#bg').value;const bl=ratio('#000000',bg)>=ratio('#ffffff',bg);let best=bl?'#000000':'#ffffff';const base=[1,3,5].map(i=>parseInt($('#fg').value.slice(i,i+2),16));for(let t=0;t<=1;t+=.02){const c='#'+base.map((v,k)=>{const target=bl?0:255;return Math.round(v+(target-v)*t).toString(16).padStart(2,'0')}).join('');if(ratio(c,bg)>=4.5){best=c;break}}$('#fg').value=best;draw()};
 ['fg','bg'].forEach(i=>$('#'+i).oninput=draw);draw();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

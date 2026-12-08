@@ -22,4 +22,4 @@ $('#st').onclick=()=>{if(!Q.length){$('#qz').innerHTML='<p class="err">Add at le
 $('#add').onclick=()=>{const q=$('#q').value.trim(),o=[0,1,2,3].map(k=>$('#o'+k).value.trim());if(!q||o.filter(Boolean).length<2||!o[+$('#ok').value]){$('#qz').innerHTML='<p class="err">Enter a question, at least two options, and mark an option that exists as correct.</p>';return}Q.push({q,o,a:+$('#ok').value});sv('qm1',Q);['q','o0','o1','o2','o3'].forEach(k=>$('#'+k).value='');list()};
 $('#sm').onclick=()=>{Q=[{q:'What does CPU stand for?',o:['Central Processing Unit','Computer Personal Unit','Central Program Utility','Core Process Unit'],a:0},{q:'Which unit measures electrical resistance?',o:['Volt','Ohm','Watt','Farad'],a:1},{q:'What does HTML describe?',o:['Page structure','Database queries','Network cables','Image compression'],a:0}];sv('qm1',Q);list()};
 $('#clr').onclick=()=>{Q=[];sv('qm1',Q);list();$('#qz').innerHTML=''};list();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

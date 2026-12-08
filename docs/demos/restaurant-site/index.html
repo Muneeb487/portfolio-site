@@ -26,4 +26,4 @@ const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.cla
 
 $('#f').onsubmit=ev=>{ev.preventDefault();const s=encodeURIComponent('Website enquiry from '+$('#n').value);const b=encodeURIComponent($('#m').value+'\n\nReply to: '+$('#e').value);$('#ok').textContent='Opening your email app… (set your own address in the code)';location.href='mailto:hello@example.com?subject='+s+'&body='+b};
 document.querySelectorAll('#flt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#flt button').forEach(x=>x.classList.remove('pri'));b.classList.add('pri');document.querySelectorAll('#gal .card').forEach(c=>c.style.display=(b.dataset.f==='all'||c.dataset.c===b.dataset.f)?'grid':'none')});
-</script></body></html>
+</script><script src="../_cta.js"></script></body></html>

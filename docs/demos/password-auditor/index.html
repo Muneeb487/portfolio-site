@@ -26,4 +26,4 @@ function draw(){const p=$('#p').value;if(!p){$('#kp').innerHTML='';$('#fi').inne
 $('#fill').style.width=pct+'%';$('#fill').style.background=a.bits<35?'var(--r)':a.bits<55?'#f59e0b':'var(--g)';
 $('#kp').innerHTML=[['Rating',lvl],['Estimated entropy',a.bits+' bits'],['Length',a.len],['Offline crack time (10 billion guesses/s)',crack(a.bits)]].map(([x,y])=>`<div class="k"><b>${y}</b><span>${x}</span></div>`).join('');$('#fi').innerHTML=a.f.map(([t,m])=>`<li style="color:${t==='ok'?'var(--g)':'var(--r)'}">${E(m)}</li>`).join('')}
 $('#p').oninput=draw;draw();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

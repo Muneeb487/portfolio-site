@@ -20,4 +20,4 @@ const noextra=pay*n-P;$('#kp').innerHTML=[['Monthly payment',m(pay)],['Months to
 const mx=P||1,W=900,pts=rows.map((q,i)=>`${40+i*(W-60)/Math.max(rows.length-1,1)},${180-q.bal/mx*160}`).join(' ');$('#ch').innerHTML=`<h3 style="margin-top:0">Remaining balance</h3><svg viewBox="0 0 ${W} 200" width="100%"><polyline points="${pts}" fill="none" stroke="#4f46e5" stroke-width="2.5"/><text x="4" y="24">${m(P)}</text></svg>`;
 $('#t').innerHTML='<tr><th>#</th><th>Payment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr>'+rows.map(q=>`<tr><td>${q.k}</td><td>${m(q.pay)}</td><td>${m(q.i)}</td><td>${m(q.pr)}</td><td>${m(q.bal)}</td></tr>`).join('')}
 ['a','r','y','x'].forEach(i=>$('#'+i).oninput=calc);calc();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

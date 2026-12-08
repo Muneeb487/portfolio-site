@@ -16,4 +16,4 @@ function run(){const v=vals();let W2=W,H2=H;if(SIZE&&v.z){[W2,H2]=v.z.split('x')
 CTL.forEach(k=>{const e=$('#c_'+k.k);e.addEventListener(k.t==='file'?'change':'input',()=>{if(k.t==='file'){const f=e.files[0];if(!f)return;const im=new Image();im.onload=()=>{e._img=im;run()};im.src=URL.createObjectURL(f)}else run()})});
 $('#dl').onclick=()=>{const a=document.createElement('a');if(IS_HTML){a.href=URL.createObjectURL(new Blob([$('#ot').value],{type:'text/html'}));a.download='business-card-maker.html'}else{a.href=cv.toDataURL('image/png');a.download='business-card-maker.png'}a.click()};
 run();
-</script></body></html>
+</script><script src="../_cta.js"></script></body></html>

@@ -41,4 +41,4 @@ $('#co').onclick=()=>{coupon=$('#cp').value.trim().toUpperCase();$('#cm').textCo
 $('#cb').onclick=()=>$('#cd').classList.toggle('open');$('#cl').onclick=()=>{cart={};sv();draw()};
 $('#pl').onclick=()=>{const e=Object.entries(cart);if(!e.length)return;const t=tot();const o={order:'DEMO-'+Date.now().toString(36).toUpperCase(),items:e.map(([i,n])=>({name:P[i].n,qty:n,unit:P[i].p})),totals:t,note:'Demo order. No payment taken.'};$('#od').textContent=JSON.stringify(o,null,2);$('#om').style.display='block';cart={};sv();draw()};
 $('#oc').onclick=()=>$('#om').style.display='none';list();draw();
-</script></body></html>
+</script><script src="../_cta.js"></script></body></html>

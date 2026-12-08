@@ -30,4 +30,4 @@ $('#tb').innerHTML='<h3 style="margin-top:0">First 20 rows</h3><table><tr>'+H.ma
 ['gc','vc','ag'].forEach(i=>$('#'+i).onchange=draw);
 $('#f').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>load(String(rd.result));rd.readAsText(f)};
 $('#ex').onclick=()=>{const reg=['North','South','East','West'],prod=['Laptop','Phone','Tablet','Monitor','Dock'];let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;let t='Date,Region,Product,Units,Revenue\n';for(let i=0;i<120;i++){const u=1+Math.floor(r()*20);t+=`2026-${String(1+i%12).padStart(2,'0')}-${String(1+i%28).padStart(2,'0')},${reg[Math.floor(r()*4)]},${prod[Math.floor(r()*5)]},${u},${u*(200+Math.floor(r()*800))}\n`}load(t)};
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

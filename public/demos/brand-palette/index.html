@@ -22,4 +22,4 @@ $('#sw').innerHTML=P.map((c,i)=>{const w=ratio(c,'#ffffff'),b=ratio(c,'#000000')
 $('#ts').innerHTML=[95,85,75,65,55,l,35,25,15].map(x=>`<div title="${hsl2hex(h,s,x)}" style="background:${hsl2hex(h,s,x)};width:56px;height:40px;border-radius:6px"></div>`).join('');
 $('#css').textContent=':root{\n'+P.map((c,i)=>`  --color-${N[i].toLowerCase()}: ${c};`).join('\n')+'\n}';}
 $('#c').oninput=run;$('#s').onchange=run;$('#rn').onclick=()=>{$('#c').value=hsl2hex(Math.random()*360,55+Math.random()*30,40+Math.random()*15);run()};$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#css').textContent);$('#cp').textContent='Copied'}catch(e){$('#cp').textContent='Select the text below to copy'}setTimeout(()=>$('#cp').textContent='Copy CSS variables',1800)};run();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

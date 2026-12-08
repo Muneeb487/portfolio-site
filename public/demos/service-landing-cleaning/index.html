@@ -32,4 +32,4 @@ $('#dl').onclick=()=>{const c='email,joined_at,ref\n'+L.map(x=>[x.email,x.at,x.r
 $('#cr').onclick=()=>{if(L.length&&confirm('Clear all stored signups?')){L=[];localStorage.removeItem(K);draw()}};
 const cd=$('#cdn');if(cd){const t=Date.now()+(5*864e5+3*36e5);setInterval(()=>{const d=Math.max(0,t-Date.now());cd.textContent=Math.floor(d/864e5)+'d '+Math.floor(d%864e5/36e5)+'h '+Math.floor(d%36e5/6e4)+'m '+Math.floor(d%6e4/1e3)+'s'},500)}
 draw();
-</script></body></html>
+</script><script src="../_cta.js"></script></body></html>

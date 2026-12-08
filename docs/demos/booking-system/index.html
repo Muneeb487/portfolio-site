@@ -25,4 +25,4 @@ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{B=B.filter(x=>x.
 ['sv','dt'].forEach(i=>$('#'+i).onchange=()=>{sel=null;$('#bk').disabled=true;draw()});
 $('#bk').onclick=()=>{const nm=$('#nm').value.trim();if(!nm){$('#msg').textContent='Enter your name first.';return}const x=slots().find(y=>y.s===sel);if(!x||!x.free){$('#msg').textContent='That slot is no longer free.';return}
 B.push({id:Date.now(),date:$('#dt').value,s:x.s,e:x.e,sv:SV[+$('#sv').value][0],nm});sv('bs1',B);sel=null;$('#bk').disabled=true;$('#msg').textContent='Booked. See it in the list below.';draw()};draw();
-</script></main></body></html>
+</script></main><script src="../_cta.js"></script></body></html>

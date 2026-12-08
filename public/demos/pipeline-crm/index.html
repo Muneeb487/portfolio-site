@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipeline CRM — working demo (sample data)</title>
+<style>
+:root{--bg:#f4f6fb;--p:#fff;--t:#111827;--m:#667085;--l:#e4e7ee;--b:#4f46e5;--g:#059669;--r:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--p:#171b25;--t:#e8ecf3;--m:#98a2b3;--l:#273042;--b:#8b83ff;--g:#34d399;--r:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:14px;align-items:center;padding:12px 20px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}
+h1{font-size:1.1rem;margin:0}.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--b);color:var(--b);border-radius:99px;padding:2px 8px}
+nav{display:flex;gap:6px;margin-left:auto}button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button.on,button.pri{background:var(--b);color:#fff;border-color:var(--b)}button.del{color:var(--r)}
+main{padding:20px;max-width:1300px;margin:auto}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.k{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px}.k b{display:block;font-size:1.6rem}.k span{color:var(--m);font-size:.85rem}
+.board{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:color-mix(in srgb,var(--l) 45%,var(--bg));border-radius:12px;padding:10px;min-height:260px}.col h3{margin:2px 4px 10px;font-size:.9rem;display:flex;justify-content:space-between}
+.card{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:10px;margin-bottom:8px;cursor:grab}.card small{color:var(--m)}.card:active{cursor:grabbing}
+.col.over{outline:2px dashed var(--b)}table{width:100%;border-collapse:collapse;background:var(--p);border:1px solid var(--l);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--l);font-size:.9rem}th{cursor:pointer;background:color-mix(in srgb,var(--l) 40%,var(--p))}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}dialog{border:1px solid var(--l);border-radius:14px;background:var(--p);color:var(--t);width:min(480px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}label{display:block;font-size:.8rem;font-weight:600;margin:10px 0 3px}dialog input,dialog select,dialog textarea{width:100%}
+.note{color:var(--m);font-size:.85rem;margin-top:18px}.chart{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px;margin-bottom:18px}
+.hbar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.85rem}.hbar i{display:block;height:14px;border-radius:4px;background:var(--b)}
+</style></head><body>
+<header><h1>Pipeline CRM</h1><span class="badge">Live demo · sample data</span>
+<nav><button data-v="board" class="on">Pipeline</button><button data-v="list">Contacts</button><button data-v="stats">Insights</button></nav></header>
+<main>
+<div class="kpis" id="kpis"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search name, company, notes…" aria-label="Search"><select id="fs" aria-label="Stage filter"></select>
+<button class="pri" id="add">+ New deal</button><button id="csv">Export CSV</button><button id="reset">Reset sample data</button></div>
+<div id="view"></div>
+<p class="note">This is a working demo: add, edit, drag deals between stages, search, sort and export. All people and companies are fictional. Data is saved only in this browser (localStorage), nothing is sent anywhere.</p>
+</main>
+<dialog id="dlg"><form method="dialog" id="f"><h2 id="dt">Deal</h2>
+<label>Contact name<input name="name" required></label><label>Company<input name="company" required></label>
+<label>Deal value (USD)<input name="value" type="number" min="0" step="100" required></label>
+<label>Stage<select name="stage" id="st"></select></label><label>Notes<textarea name="notes" rows="3"></textarea></label>
+<div style="display:flex;gap:8px;margin-top:14px"><button class="pri" value="ok">Save</button><button value="cancel" formnovalidate>Cancel</button><button type="button" class="del" id="rm" style="margin-left:auto">Delete</button></div></form></dialog>
+<script>
+const STAGES=['Lead','Qualified','Proposal','Negotiation','Won'];
+const KEY='pipeline-crm-demo-v1';
+const FN=['Amina','Daniel','Sofia','Kenji','Priya','Lucas','Noor','Elena','Tomas','Hana','Omar','Clara','Ravi','Mei','Jonas','Layla'],LN=['Reyes','Walker','Novak','Tanaka','Shah','Silva','Haddad','Rossi','Berg','Kim','Farouk','Dubois','Patel','Chen','Lindqvist','Aziz'];
+const CO=['Northwind Pantry','Bluepeak Labs','Harbor & Pine','Quartz Studio','Meridian Foods','Lumen Dental','Ironleaf Tools','Saffron Travel','Orbit Fitness','Cedar Legal','Tidal Freight','Maple Robotics'];
+function seed(){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;return Array.from({length:22},(_,i)=>({id:i+1,name:FN[i%16]+' '+LN[(i*5+3)%16],company:CO[i%12]+(i>11?' II':''),value:Math.round((2+r()*48)*500),stage:STAGES[Math.floor(r()*5)],notes:['Asked for a demo next week','Needs pricing for 10 seats','Waiting on budget approval','Referred by a partner','Wants a security review','Comparing two vendors'][i%6],updated:Date.now()-Math.floor(r()*20)*864e5}))}
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!Array.isArray(D)||!D.length)D=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let view='board',sort={k:'updated',d:-1},edit=null;const $=s=>document.querySelector(s),e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'$'+n.toLocaleString('en-US');
+$('#fs').innerHTML='<option value="">All stages</option>'+STAGES.map(s=>`<option>${s}</option>`).join('');$('#st').innerHTML=STAGES.map(s=>`<option>${s}</option>`).join('');
+function rows(){const q=$('#q').value.toLowerCase(),f=$('#fs').value;return D.filter(d=>(!f||d.stage===f)&&(d.name+d.company+d.notes).toLowerCase().includes(q))}
+function kpis(){const open=D.filter(d=>d.stage!=='Won'),won=D.filter(d=>d.stage==='Won');const tot=a=>a.reduce((s,d)=>s+d.value,0);
+$('#kpis').innerHTML=[['Open pipeline',money(tot(open))],['Won value',money(tot(won))],['Open deals',open.length],['Win share',D.length?Math.round(won.length/D.length*100)+'%':'0%']].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('')}
+function render(){kpis();const R=rows(),v=$('#view');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+if(view==='board'){v.innerHTML='<div class="board">'+STAGES.map(s=>{const c=R.filter(d=>d.stage===s);return `<div class="col" data-s="${s}"><h3>${s}<span>${c.length} · ${money(c.reduce((a,d)=>a+d.value,0))}</span></h3>${c.map(d=>`<div class="card" draggable="true" data-id="${d.id}"><b>${e(d.name)}</b><br><small>${e(d.company)}</small><div style="margin-top:6px;color:var(--g);font-weight:700">${money(d.value)}</div></div>`).join('')}</div>`}).join('')+'</div>';
+v.querySelectorAll('.card').forEach(c=>{c.ondragstart=ev=>ev.dataTransfer.setData('text/plain',c.dataset.id);c.onclick=()=>open(+c.dataset.id)});
+v.querySelectorAll('.col').forEach(c=>{c.ondragover=ev=>{ev.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');c.ondrop=ev=>{ev.preventDefault();const d=D.find(x=>x.id==ev.dataTransfer.getData('text/plain'));if(d){d.stage=c.dataset.s;d.updated=Date.now();save();render()}}})}
+else if(view==='list'){const k=sort.k;R.sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*sort.d);const H=[['name','Contact'],['company','Company'],['stage','Stage'],['value','Value'],['updated','Updated']];
+v.innerHTML='<table><thead><tr>'+H.map(([a,b])=>`<th data-k="${a}">${b}${sort.k===a?(sort.d>0?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead><tbody>'+(R.map(d=>`<tr data-id="${d.id}" style="cursor:pointer"><td>${e(d.name)}</td><td>${e(d.company)}</td><td>${d.stage}</td><td>${money(d.value)}</td><td>${new Date(d.updated).toLocaleDateString()}</td></tr>`).join('')||'<tr><td colspan=5>No matches</td></tr>')+'</tbody></table>';
+v.querySelectorAll('th').forEach(h=>h.onclick=()=>{sort={k:h.dataset.k,d:sort.k===h.dataset.k?-sort.d:1};render()});v.querySelectorAll('tbody tr[data-id]').forEach(r=>r.onclick=()=>open(+r.dataset.id))}
+else{const mx=Math.max(1,...STAGES.map(s=>R.filter(d=>d.stage===s).reduce((a,d)=>a+d.value,0)));
+v.innerHTML='<div class="chart"><h3 style="margin-top:0">Value by stage</h3>'+STAGES.map(s=>{const t=R.filter(d=>d.stage===s).reduce((a,d)=>a+d.value,0);return `<div class="hbar"><span style="width:100px">${s}</span><i style="width:${t/mx*60}%"></i><span>${money(t)}</span></div>`}).join('')+'</div><div class="chart"><h3 style="margin-top:0">Largest open deals</h3>'+R.filter(d=>d.stage!=='Won').sort((a,b)=>b.value-a.value).slice(0,5).map(d=>`<div class="hbar"><span style="width:200px">${e(d.company)}</span><span>${money(d.value)}</span></div>`).join('')+'</div>'}}
+function open(id){edit=id?D.find(d=>d.id===id):null;const f=$('#f');$('#dt').textContent=edit?'Edit deal':'New deal';f.name.value=edit?edit.name:'';f.company.value=edit?edit.company:'';f.value.value=edit?edit.value:'';f.stage.value=edit?edit.stage:'Lead';f.notes.value=edit?edit.notes:'';$('#rm').style.display=edit?'':'none';$('#dlg').showModal()}
+$('#f').onsubmit=ev=>{if(ev.submitter.value!=='ok')return;const f=$('#f'),o={name:f.name.value.trim(),company:f.company.value.trim(),value:Math.max(0,+f.value.value||0),stage:f.stage.value,notes:f.notes.value.trim(),updated:Date.now()};
+if(edit)Object.assign(edit,o);else D.push({id:Math.max(0,...D.map(d=>d.id))+1,...o});save();render()};
+$('#rm').onclick=()=>{D=D.filter(d=>d!==edit);save();$('#dlg').close();render()};
+$('#add').onclick=()=>open(0);$('#q').oninput=render;$('#fs').onchange=render;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+$('#reset').onclick=()=>{D=seed();save();render()};
+$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const t=['Name,Company,Stage,Value,Notes'].concat(D.map(d=>[d.name,d.company,d.stage,d.value,d.notes].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='deals.csv';a.click()};
+render();
+</script></body></html>

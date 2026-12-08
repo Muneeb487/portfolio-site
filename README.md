@@ -6,7 +6,7 @@
 1. Create a free Postgres database at neon.tech (or Supabase). Copy its connection string.
 2. Push this folder to a GitHub repo and import it at vercel.com/new (framework: Next.js).
 3. In Vercel > Settings > Environment Variables add `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET` (see `.env.example`). Admin sign-in is disabled on Vercel until `ADMIN_PASSWORD` is set.
-4. Seed once from your computer: `npm install && DATABASE_URL='<same string>' npm run seed` (use `npm run seed:reset` to wipe and reseed).
+4. Seed once from your computer: `npm install && DATABASE_URL="<same string>" npm run seed && DATABASE_URL="<same string>" npm run seed:real` (`seed:reset` wipes and reseeds; `seed:real` adds the working Live Demo projects).
 5. Redeploy. Open `/admin` to add, edit, feature or remove projects.
 
 ## Local

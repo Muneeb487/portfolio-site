@@ -9,7 +9,7 @@ async function guard() { if (!(await isAdmin())) redirect('/admin'); }
 const done = () => revalidatePath('/', 'layout');
 const lines = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean);
 const num = (v) => (v === '' || v == null ? null : Number(v));
-const url = (v) => { v = String(v || '').trim(); return /^(https:\/\/|\/img\/)/.test(v) ? v : ''; };
+const url = (v) => { v = String(v || '').trim(); return /^(https:\/\/|\/img\/|\/demos\/)/.test(v) ? v : ''; };
 const LABELS = ['Concept', 'Simulated Demo', 'Live Demo'];
 
 let fails = { n: 0, t: 0 };

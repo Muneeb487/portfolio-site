@@ -1,6 +1,6 @@
 import Link from 'next/link';
 export function imgSrc(p) { return p.image_url || `/img/${p.slug}`; }
-export function LabelTag({ label }) { return <span className={'tag ' + (label === 'Concept' ? 'concept' : 'demo')}>{label}</span>; }
+export function LabelTag({ label }) { return <span className={'tag ' + (label === 'Concept' ? 'concept' : label === 'Live Demo' ? 'live' : 'demo')}>{label}</span>; }
 export default function ProjectCard({ p, priority = false }) {
   return (
     <Link href={`/project/${p.slug}`} className="card" prefetch={false}>

@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stats Toolkit — descriptive stats, t-test, correlation, regression</title>
+<style>:root{--bg:#f4f6fb;--p:#fff;--t:#111827;--m:#667085;--l:#e4e7ee;--b:#4f46e5;--g:#059669;--r:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--p:#171b25;--t:#e8ecf3;--m:#98a2b3;--l:#273042;--b:#8b83ff;--g:#34d399;--r:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}h1{font-size:1.1rem;margin:0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--b);color:var(--b);border-radius:99px;padding:2px 8px}
+main{padding:20px;max-width:1200px;margin:auto}button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:7px 11px;max-width:100%}button{cursor:pointer}button.pri{background:var(--b);color:#fff;border-color:var(--b)}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}.k{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px}.k b{display:block;font-size:1.4rem}.k span{color:var(--m);font-size:.85rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--l);font-size:.9rem}th{background:color-mix(in srgb,var(--l) 40%,var(--p))}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;min-height:130px}.note{color:var(--m);font-size:.85rem}.err{color:var(--r);font-weight:600}svg text{fill:var(--m);font-size:11px}
+</style></head><body><header><h1>Stats Toolkit</h1><span class="badge">Working tool</span></header><main>
+<div class="panel"><p class="note">Paste numbers (comma, space or newline separated) in one or two columns of data. Everything is computed in your browser.</p>
+<div class="row"><div style="flex:1;min-width:240px"><b>Sample A</b><textarea id="a" placeholder="e.g. 12, 15, 11, 18, 14">12 15 11 18 14 16 13 17 15 19</textarea></div><div style="flex:1;min-width:240px"><b>Sample B (optional, same order for correlation and regression)</b><textarea id="b">10 13 12 14 11 13 12 15 13 16</textarea></div></div><button class="pri" id="go">Analyse</button></div><div id="out"></div>
+<script>
+const $=s=>document.querySelector(s),nums=t=>t.split(/[\s,;]+/).map(Number).filter(x=>t.trim()&&!isNaN(x));
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length,vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)},sd=a=>Math.sqrt(vr(a));
+function med(a){const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+function lg(z){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=z,x=z,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-10)break}return h}
+function ib(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const tp=(t,df)=>ib(df/(df+t*t),df/2,.5);
+const f=n=>Number.isFinite(n)?(Math.abs(n)<1e-4&&n!==0?n.toExponential(3):(+n.toFixed(4)).toString()):'n/a';
+function desc(n,a){return `<div class="panel"><h3 style="margin-top:0">${n}</h3><table><tr><th>n</th><th>Mean</th><th>Median</th><th>Std dev</th><th>Min</th><th>Max</th><th>Std error</th></tr><tr><td>${a.length}</td><td>${f(mean(a))}</td><td>${f(med(a))}</td><td>${f(sd(a))}</td><td>${f(Math.min(...a))}</td><td>${f(Math.max(...a))}</td><td>${f(sd(a)/Math.sqrt(a.length))}</td></tr></table></div>`}
+$('#go').onclick=()=>{const a=nums($('#a').value),b=nums($('#b').value);let h='';if(a.length<2){$('#out').innerHTML='<p class="err">Sample A needs at least 2 numbers.</p>';return}h+=desc('Sample A',a);
+if(b.length>=2){h+=desc('Sample B',b);const n1=a.length,n2=b.length,v1=vr(a),v2=vr(b),se=Math.sqrt(v1/n1+v2/n2),t=(mean(a)-mean(b))/se,df=(v1/n1+v2/n2)**2/((v1/n1)**2/(n1-1)+(v2/n2)**2/(n2-1)),p=tp(t,df);
+h+=`<div class="panel"><h3 style="margin-top:0">Welch two-sample t-test</h3><p>t = ${f(t)}, df = ${f(df)}, p = ${f(p)} (two-tailed). ${p<.05?'The difference in means is statistically significant at the 5% level.':'No statistically significant difference at the 5% level.'}</p></div>`;
+if(n1===n2){const ma=mean(a),mb=mean(b);const sxy=a.reduce((s,x,i)=>s+(x-ma)*(b[i]-mb),0),sxx=a.reduce((s,x)=>s+(x-ma)**2,0),syy=b.reduce((s,x)=>s+(x-mb)**2,0),r=sxy/Math.sqrt(sxx*syy),tr=r*Math.sqrt((n1-2)/(1-r*r)),pr=tp(tr,n1-2),slope=sxy/sxx,ic=mb-slope*ma;
+h+=`<div class="panel"><h3 style="margin-top:0">Pearson correlation and linear regression (B on A)</h3><p>r = ${f(r)}, R² = ${f(r*r)}, p = ${f(pr)}.<br>Regression: B = ${f(ic)} + ${f(slope)} × A.</p></div>`}else h+='<p class="note">Correlation and regression need Sample A and B to have the same length.</p>'}
+$('#out').innerHTML=h};$('#go').click();
+</script></main></body></html>

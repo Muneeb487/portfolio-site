@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Planner — Gantt, critical path and S-curve</title>
+<style>:root{--bg:#f4f6fb;--p:#fff;--t:#111827;--m:#667085;--l:#e4e7ee;--b:#4f46e5;--g:#059669;--r:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--p:#171b25;--t:#e8ecf3;--m:#98a2b3;--l:#273042;--b:#8b83ff;--g:#34d399;--r:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}h1{font-size:1.1rem;margin:0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--b);color:var(--b);border-radius:99px;padding:2px 8px}
+main{padding:20px;max-width:1200px;margin:auto}button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:7px 11px;max-width:100%}button{cursor:pointer}button.pri{background:var(--b);color:#fff;border-color:var(--b)}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}.k{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px}.k b{display:block;font-size:1.4rem}.k span{color:var(--m);font-size:.85rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--l);font-size:.9rem}th{background:color-mix(in srgb,var(--l) 40%,var(--p))}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;min-height:130px}.note{color:var(--m);font-size:.85rem}.err{color:var(--r);font-weight:600}svg text{fill:var(--m);font-size:11px}
+</style></head><body><header><h1>Project Planner</h1><span class="badge">Working tool</span></header><main>
+<div class="panel"><div class="row"><input id="n" placeholder="Activity name"><input id="d" type="number" min="1" value="5" style="width:90px" title="Duration (days)"><input id="c" type="number" min="0" value="1000" style="width:110px" title="Cost"><input id="p" placeholder="Predecessor IDs e.g. 1,2" style="width:170px"><button class="pri" id="add">Add activity</button><button id="ex">Load sample</button><button id="clr">Clear</button></div>
+<p class="note">Computes early start/finish by forward pass, total float by backward pass, the critical path (zero float), a Gantt chart and a cost S-curve. Finish-to-start links only.</p></div>
+<div class="kpis" id="kp"></div><div class="panel"><div id="g"></div></div><div class="panel"><h3 style="margin-top:0">Cumulative cost (S-curve)</h3><div id="s"></div></div><div class="panel"><table id="t"></table></div>
+<script>
+let A=[];try{A=JSON.parse(localStorage.getItem('pp1'))||[]}catch(e){}const $=s=>document.querySelector(s),sv=()=>{try{localStorage.setItem('pp1',JSON.stringify(A))}catch(e){}};
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function calc(){const m=Object.fromEntries(A.map(a=>[a.id,a]));A.forEach(a=>{a.es=0;a.ef=0});let ch=true,n=0;
+while(ch&&n++<500){ch=false;A.forEach(a=>{const es=Math.max(0,...a.pred.filter(p=>m[p]).map(p=>m[p].ef));const ef=es+a.dur;if(es!==a.es||ef!==a.ef){a.es=es;a.ef=ef;ch=true}})}
+const end=Math.max(0,...A.map(a=>a.ef));A.forEach(a=>{a.lf=end;a.ls=end-a.dur});n=0;ch=true;
+while(ch&&n++<500){ch=false;A.forEach(a=>{const su=A.filter(x=>x.pred.includes(a.id));const lf=su.length?Math.min(...su.map(x=>x.ls)):end;if(lf!==a.lf){a.lf=lf;a.ls=lf-a.dur;ch=true}})}
+A.forEach(a=>{a.fl=a.ls-a.es;a.crit=a.fl===0});return {end,loop:n>=500}}
+function draw(){const r=calc(),end=r.end;const tot=A.reduce((s,a)=>s+a.cost,0);
+$('#kp').innerHTML=[['Project duration',end+' days'],['Activities',A.length],['Critical activities',A.filter(a=>a.crit).length],['Total cost','$'+tot.toLocaleString()]].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('')+(r.loop?'<div class="err">Circular dependency detected. Fix the predecessors.</div>':'');
+const W=900,rh=24,L=170,sc=(W-L-10)/Math.max(end,1);
+$('#g').innerHTML=A.length?`<svg viewBox="0 0 ${W} ${A.length*rh+24}" width="100%">${A.map((a,i)=>`<text x="4" y="${20+i*rh}">${a.id}. ${E(a.name).slice(0,22)}</text><rect x="${L+a.es*sc}" y="${6+i*rh}" width="${Math.max(a.dur*sc,2)}" height="14" rx="3" fill="${a.crit?'#dc2626':'#4f46e5'}"/>`).join('')}<text x="${L}" y="${A.length*rh+18}">Day 0</text><text x="${W-60}" y="${A.length*rh+18}">Day ${end}</text></svg><div class="note">Red bars are on the critical path.</div>`:'<p class="note">Add activities or load the sample.</p>';
+const cum=[];for(let d=0;d<=end;d++){cum.push(A.reduce((s,a)=>s+(d>=a.ef?a.cost:d<=a.es?0:a.cost*(d-a.es)/a.dur),0))}
+const pts=cum.map((v,d)=>`${40+d*(W-60)/Math.max(end,1)},${190-(tot?v/tot*170:0)}`).join(' ');
+$('#s').innerHTML=A.length?`<svg viewBox="0 0 ${W} 210" width="100%"><polyline points="${pts}" fill="none" stroke="#4f46e5" stroke-width="2.5"/><text x="4" y="24">$${tot.toLocaleString()}</text><text x="4" y="190">0</text></svg>`:'';
+$('#t').innerHTML='<tr><th>ID</th><th>Activity</th><th>Dur</th><th>Pred</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Float</th><th>Cost</th><th></th></tr>'+A.map(a=>`<tr><td>${a.id}</td><td>${E(a.name)}</td><td>${a.dur}</td><td>${a.pred.join(',')}</td><td>${a.es}</td><td>${a.ef}</td><td>${a.ls}</td><td>${a.lf}</td><td style="color:${a.crit?'var(--r)':'inherit'}">${a.fl}</td><td>$${a.cost.toLocaleString()}</td><td><button data-x="${a.id}">✕</button></td></tr>`).join('');
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const id=+b.dataset.x;A=A.filter(a=>a.id!==id);A.forEach(a=>a.pred=a.pred.filter(p=>p!==id));sv();draw()})}
+$('#add').onclick=()=>{const name=$('#n').value.trim();if(!name)return;const id=Math.max(0,...A.map(a=>a.id))+1;A.push({id,name,dur:Math.max(1,+$('#d').value||1),cost:Math.max(0,+$('#c').value||0),pred:$('#p').value.split(',').map(x=>+x.trim()).filter(x=>x&&x!==id&&A.some(a=>a.id===x))});$('#n').value='';$('#p').value='';sv();draw()};
+$('#ex').onclick=()=>{A=[['Site mobilisation',5,8000,''],['Excavation',10,24000,'1'],['Foundations',15,60000,'2'],['Structure',30,180000,'3'],['MEP first fix',20,70000,'4'],['Facade',25,90000,'4'],['Internal finishes',20,55000,'5,6'],['Testing and handover',7,12000,'7']].map((x,i)=>({id:i+1,name:x[0],dur:x[1],cost:x[2],pred:x[3]?x[3].split(',').map(Number):[]}));sv();draw()};
+$('#clr').onclick=()=>{A=[];sv();draw()};draw();
+</script></main></body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Budget Tracker — income, expenses and category insights</title>
+<style>:root{--bg:#f4f6fb;--p:#fff;--t:#111827;--m:#667085;--l:#e4e7ee;--b:#4f46e5;--g:#059669;--r:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--p:#171b25;--t:#e8ecf3;--m:#98a2b3;--l:#273042;--b:#8b83ff;--g:#34d399;--r:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}h1{font-size:1.1rem;margin:0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--b);color:var(--b);border-radius:99px;padding:2px 8px}
+main{padding:20px;max-width:1200px;margin:auto}button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:7px 11px;max-width:100%}button{cursor:pointer}button.pri{background:var(--b);color:#fff;border-color:var(--b)}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}.k{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px}.k b{display:block;font-size:1.4rem}.k span{color:var(--m);font-size:.85rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--l);font-size:.9rem}th{background:color-mix(in srgb,var(--l) 40%,var(--p))}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;min-height:130px}.note{color:var(--m);font-size:.85rem}.err{color:var(--r);font-weight:600}svg text{fill:var(--m);font-size:11px}
+</style></head><body><header><h1>Budget Tracker</h1><span class="badge">Working tool</span></header><main>
+<div class="panel"><div class="row"><input id="ds" placeholder="Description"><input id="am" type="number" step="0.01" placeholder="Amount" style="width:120px"><select id="ty"><option>expense</option><option>income</option></select><select id="ct"></select><input id="dt" type="date"><button class="pri" id="add">Add</button><button id="csv">Export CSV</button><button id="clr">Clear all</button></div><div class="row"><label>Monthly budget for expenses <input id="bd" type="number" min="0" value="2000" style="width:120px"></label></div></div>
+<div class="kpis" id="kp"></div><div class="panel"><div id="ch"></div></div><div class="panel"><table id="t"></table></div>
+<script>
+const CATS=['Housing','Food','Transport','Utilities','Health','Learning','Entertainment','Salary','Freelance','Other'];const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let T=[];try{T=JSON.parse(localStorage.getItem('bt1'))||[]}catch(e){}let B=2000;try{B=+localStorage.getItem('bt1b')||2000}catch(e){}
+$('#ct').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');$('#dt').value=new Date().toISOString().slice(0,10);$('#bd').value=B;
+const sv=()=>{try{localStorage.setItem('bt1',JSON.stringify(T));localStorage.setItem('bt1b',B)}catch(e){}};
+function draw(){const inc=T.filter(t=>t.ty==='income').reduce((s,t)=>s+t.am,0),exp=T.filter(t=>t.ty==='expense').reduce((s,t)=>s+t.am,0),$$=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+$('#kp').innerHTML=[['Income',$$(inc)],['Expenses',$$(exp)],['Balance',$$(inc-exp)],['Budget used',B?Math.round(exp/B*100)+'%':'n/a']].map(([a,b],i)=>`<div class="k"><b style="color:${i===2&&inc-exp<0?'var(--r)':i===3&&exp>B?'var(--r)':'inherit'}">${b}</b><span>${a}</span></div>`).join('');
+const m={};T.filter(t=>t.ty==='expense').forEach(t=>m[t.ct]=(m[t.ct]||0)+t.am);const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...rows.map(r=>r[1]));
+$('#ch').innerHTML=rows.length?`<h3 style="margin-top:0">Spending by category</h3><svg viewBox="0 0 900 ${rows.length*26+8}" width="100%">${rows.map((r,i)=>`<text x="4" y="${20+i*26}">${r[0]}</text><rect x="130" y="${6+i*26}" width="${r[1]/mx*600}" height="16" rx="3" fill="#4f46e5"/><text x="${136+r[1]/mx*600}" y="${20+i*26}">${$$(r[1])}</text>`).join('')}</svg>`:'<p class="note">Add expenses to see the chart. Data stays in this browser.</p>';
+$('#t').innerHTML='<tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr>'+[...T].sort((a,b)=>b.dt.localeCompare(a.dt)).map(t=>`<tr><td>${t.dt}</td><td>${E(t.ds)}</td><td>${t.ct}</td><td style="color:${t.ty==='income'?'var(--g)':'var(--r)'}">${t.ty==='income'?'+':'-'}${$$(t.am)}</td><td><button data-x="${t.id}">✕</button></td></tr>`).join('');
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{T=T.filter(t=>t.id!=b.dataset.x);sv();draw()})}
+$('#add').onclick=()=>{const am=+$('#am').value;if(!$('#ds').value.trim()||!(am>0))return;T.push({id:Date.now()+Math.random(),ds:$('#ds').value.trim(),am,ty:$('#ty').value,ct:$('#ct').value,dt:$('#dt').value||new Date().toISOString().slice(0,10)});$('#ds').value='';$('#am').value='';sv();draw()};
+$('#bd').oninput=()=>{B=+$('#bd').value||0;sv();draw()};$('#clr').onclick=()=>{T=[];sv();draw()};
+$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const t=['Date,Description,Category,Type,Amount'].concat(T.map(x=>[x.dt,x.ds,x.ct,x.ty,x.am].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='budget.csv';a.click()};draw();
+</script></main></body></html>

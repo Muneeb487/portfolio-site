@@ -8,7 +8,7 @@ export default async function Home() {
     <section className="hero">
       <span className="tag concept">Concepts &amp; simulated demos</span>
       <h1 style={{ marginTop: 12 }}>Data, software and engineering solutions, shown as working ideas.</h1>
-      <p>A searchable library of {s.projects} original portfolio projects across {s.categories} service areas. Each one is clearly labelled as a design concept or simulated demo, with sample data only.</p>
+      <p>A searchable library of {s.projects} original portfolio projects across {s.categories} service areas. Each one is clearly labelled: working Live Demos you can open and use come first, then design concepts and simulated demos built with sample data.</p>
       <div className="row"><Link href="/projects" className="btn">Browse all projects</Link><Link href="/about" className="btn alt">What I offer</Link></div>
       <div className="stats"><div><b>{s.projects}</b>projects</div><div><b>{s.categories}</b>categories</div><div><b>{s.live}</b>live demos</div><div><b>{s.concept}</b>concepts</div><div><b>{s.projects - s.concept - s.live}</b>simulated demos</div></div>
     </section>

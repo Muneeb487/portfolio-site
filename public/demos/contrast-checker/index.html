@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contrast Checker — WCAG colour contrast ratios and accessible palette</title>
+<style>:root{--bg:#f4f6fb;--p:#fff;--t:#111827;--m:#667085;--l:#e4e7ee;--b:#4f46e5;--g:#059669;--r:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--p:#171b25;--t:#e8ecf3;--m:#98a2b3;--l:#273042;--b:#8b83ff;--g:#34d399;--r:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}h1{font-size:1.1rem;margin:0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--b);color:var(--b);border-radius:99px;padding:2px 8px}
+main{padding:20px;max-width:1200px;margin:auto}button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:7px 11px;max-width:100%}button{cursor:pointer}button.pri{background:var(--b);color:#fff;border-color:var(--b)}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}.k{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px}.k b{display:block;font-size:1.4rem}.k span{color:var(--m);font-size:.85rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--l);font-size:.9rem}th{background:color-mix(in srgb,var(--l) 40%,var(--p))}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;min-height:130px}.note{color:var(--m);font-size:.85rem}.err{color:var(--r);font-weight:600}svg text{fill:var(--m);font-size:11px}
+</style></head><body><header><h1>Contrast Checker</h1><span class="badge">Working tool</span></header><main>
+<div class="panel"><div class="row"><label>Text colour <input id="fg" type="color" value="#1f2937"></label><label>Background <input id="bg" type="color" value="#ffffff"></label><button id="sw">Swap</button><button id="fx">Suggest accessible text colour</button></div></div>
+<div class="kpis" id="kp"></div><div class="panel" id="pv" style="font-size:1.1rem"><b>Preview heading</b><p style="margin:6px 0">Normal body text sample: The quick brown fox jumps over the lazy dog.</p><p style="margin:0;font-size:1.5rem;font-weight:700">Large text sample</p></div>
+<script>const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]},ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function draw(){const fg=$('#fg').value,bg=$('#bg').value,r=ratio(fg,bg);const t=(ok)=>`<b style="color:${ok?'var(--g)':'var(--r)'}">${ok?'Pass':'Fail'}</b>`;
+$('#kp').innerHTML=`<div class="k"><b>${r.toFixed(2)}:1</b><span>Contrast ratio</span></div><div class="k">${t(r>=4.5)}<span>AA normal text (4.5)</span></div><div class="k">${t(r>=3)}<span>AA large text (3)</span></div><div class="k">${t(r>=7)}<span>AAA normal text (7)</span></div><div class="k">${t(r>=4.5)}<span>AAA large text (4.5)</span></div>`;$('#pv').style.color=fg;$('#pv').style.background=bg}
+$('#sw').onclick=()=>{const a=$('#fg').value;$('#fg').value=$('#bg').value;$('#bg').value=a;draw()};
+$('#fx').onclick=()=>{const bg=$('#bg').value;const bl=ratio('#000000',bg)>=ratio('#ffffff',bg);let best=bl?'#000000':'#ffffff';const base=[1,3,5].map(i=>parseInt($('#fg').value.slice(i,i+2),16));for(let t=0;t<=1;t+=.02){const c='#'+base.map((v,k)=>{const target=bl?0:255;return Math.round(v+(target-v)*t).toString(16).padStart(2,'0')}).join('');if(ratio(c,bg)>=4.5){best=c;break}}$('#fg').value=best;draw()};
+['fg','bg'].forEach(i=>$('#'+i).oninput=draw);draw();
+</script></main></body></html>

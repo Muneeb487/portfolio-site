@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Password Auditor — strength, entropy and crack-time estimate</title>
+<style>:root{--bg:#f4f6fb;--p:#fff;--t:#111827;--m:#667085;--l:#e4e7ee;--b:#4f46e5;--g:#059669;--r:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--p:#171b25;--t:#e8ecf3;--m:#98a2b3;--l:#273042;--b:#8b83ff;--g:#34d399;--r:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}h1{font-size:1.1rem;margin:0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--b);color:var(--b);border-radius:99px;padding:2px 8px}
+main{padding:20px;max-width:1200px;margin:auto}button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:7px 11px;max-width:100%}button{cursor:pointer}button.pri{background:var(--b);color:#fff;border-color:var(--b)}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}.k{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px}.k b{display:block;font-size:1.4rem}.k span{color:var(--m);font-size:.85rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--l);font-size:.9rem}th{background:color-mix(in srgb,var(--l) 40%,var(--p))}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;min-height:130px}.note{color:var(--m);font-size:.85rem}.err{color:var(--r);font-weight:600}svg text{fill:var(--m);font-size:11px}
+</style></head><body><header><h1>Password Auditor</h1><span class="badge">Working tool</span></header><main>
+<div class="panel"><p class="note">Checks run entirely in your browser. Nothing you type is sent anywhere or stored. Entropy assumes random characters, so real words and phrases are weaker than shown. Do not test a password you actually use; use a password manager.</p><input id="p" type="text" placeholder="Type a test password" style="width:100%;font-size:1.1rem" autocomplete="off"><div id="bar" style="height:10px;border-radius:6px;background:var(--l);margin:12px 0"><div id="fill" style="height:100%;border-radius:6px;width:0"></div></div></div>
+<div class="kpis" id="kp"></div><div class="panel"><h3 style="margin-top:0">Findings</h3><ul id="fi"></ul></div>
+<script>const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const COMMON=['password','123456','12345678','qwerty','letmein','admin','welcome','iloveyou','monkey','dragon','football','abc123','passw0rd','111111','login'];
+function an(p){const f=[];let pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/\d/.test(p))pool+=10;if(/[^A-Za-z0-9]/.test(p))pool+=32;let bits=p.length*Math.log2(Math.max(pool,1));
+const low=p.toLowerCase();if(COMMON.some(c=>low.includes(c))){f.push(['bad','Contains a very common password or word.']);bits=Math.min(bits,20)}
+if(/(.)\1{2,}/.test(p)){f.push(['bad','Repeated characters (like aaa) reduce strength.']);bits*=0.8}
+if(/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|qwer|asdf|zxcv)/i.test(p)){f.push(['bad','Contains a keyboard or number sequence.']);bits*=0.7}
+if(p.length<12)f.push(['bad','Shorter than 12 characters. Length matters most.']);else f.push(['ok','Length of 12 or more.']);
+if(pool>=62)f.push(['ok','Mixes several character types.']);else if(p)f.push(['bad','Use a mix of letters, numbers and symbols, or a long passphrase.']);
+return {bits:Math.round(bits),f,len:p.length}}
+function crack(b){const s=Math.pow(2,b)/2/1e10;const u=[[31557600,'years'],[86400,'days'],[3600,'hours'],[60,'minutes'],[1,'seconds']];if(s<1)return 'instantly';for(const [d,n] of u)if(s>=d)return s/d>1e12?'billions of years or more':Math.round(s/d).toLocaleString()+' '+n;return 'instantly'}
+function draw(){const p=$('#p').value;if(!p){$('#kp').innerHTML='';$('#fi').innerHTML='<li>Type a password to analyse.</li>';$('#fill').style.width=0;return}const a=an(p),pct=Math.min(100,a.bits/80*100),lvl=a.bits<35?'Weak':a.bits<55?'Fair':a.bits<75?'Good':'Strong';
+$('#fill').style.width=pct+'%';$('#fill').style.background=a.bits<35?'var(--r)':a.bits<55?'#f59e0b':'var(--g)';
+$('#kp').innerHTML=[['Rating',lvl],['Estimated entropy',a.bits+' bits'],['Length',a.len],['Offline crack time (10 billion guesses/s)',crack(a.bits)]].map(([x,y])=>`<div class="k"><b>${y}</b><span>${x}</span></div>`).join('');$('#fi').innerHTML=a.f.map(([t,m])=>`<li style="color:${t==='ok'?'var(--g)':'var(--r)'}">${E(m)}</li>`).join('')}
+$('#p').oninput=draw;draw();
+</script></main></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cooldown and Rate Planner — working calculator</title>
+<style>:root{--bg:#f4f6fb;--p:#fff;--t:#111827;--m:#667085;--l:#e4e7ee;--b:#4f46e5;--g:#059669;--r:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--p:#171b25;--t:#e8ecf3;--m:#98a2b3;--l:#273042;--b:#8b83ff;--g:#34d399;--r:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}h1{font-size:1.1rem;margin:0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--b);color:var(--b);border-radius:99px;padding:2px 8px}
+main{padding:20px;max-width:1200px;margin:auto}button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:7px 11px;max-width:100%}button{cursor:pointer}button.pri{background:var(--b);color:#fff;border-color:var(--b)}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}.k{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px}.k b{display:block;font-size:1.4rem}.k span{color:var(--m);font-size:.85rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--l);font-size:.9rem}th{background:color-mix(in srgb,var(--l) 40%,var(--p))}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;min-height:130px}.note{color:var(--m);font-size:.85rem}.err{color:var(--r);font-weight:600}svg text{fill:var(--m);font-size:11px}
+</style></head><body><header><h1>Cooldown and Rate Planner</h1><span class="badge">Working tool</span></header><main><div class="panel"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px"><label>Cooldown <span class="note">s</span><br><input id="c" type="number" step="any" value="5" style="width:100%"></label><label>Active users<br><input id="u" type="number" step="any" value="400" style="width:100%"></label></div></div><div class="kpis" id="kp"></div><div class="panel"><p class="note"><b>Method:</b> Per-user rate = 60 ÷ cooldown.</p><p class="note">Estimates for learning and quick checks; verify critical results independently.</p></div>
+<script>
+const $=s=>document.querySelector(s);
+const erf=x=>{const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return s*y};
+const ncdf=z=>.5*(1+erf(z/Math.SQRT2));
+const lgam=z=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=z,x=z,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)};
+const bcf=(a,b,x)=>{let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-10)break}return h};
+const ibeta=(x,a,b)=>{if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*bcf(a,b,x)/a:1-bt*bcf(b,a,1-x)/b};
+const tp=(t,df)=>ibeta(df/(df+t*t),df/2,.5);
+const tcrit=(conf,df)=>{let lo=0,hi=100;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(tp(m,df)>1-conf)lo=m;else hi=m}return (lo+hi)/2};
+const fact=n=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r};const lcomb=(n,k)=>lgam(n+1)-lgam(k+1)-lgam(n-k+1);
+const binP=(n,k,p)=>Math.exp(lcomb(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p));const poiP=(k,l)=>Math.exp(-l+k*Math.log(l)-lgam(k+1));
+const PI=Math.PI;
+const F={n:v=>(+v.toPrecision(6)).toLocaleString('en-US',{maximumFractionDigits:6}),n2:v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),n4:v=>(+v.toFixed(4)).toString(),int:v=>Math.round(v).toLocaleString('en-US'),pct:v=>v.toFixed(2)+'%',usd:v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),raw:v=>String(v),sci:v=>v.toExponential(3)};
+
+const KEYS=["c", "u"],KIND={"c": "num", "u": "num"},OUTS=[["Messages per user per minute", "60/c", "n2"], ["Peak messages per second", "u/c", "n2"]];
+const fns=OUTS.map(o=>{try{return new Function(...KEYS,'return ('+o[1]+')')}catch(e){return null}});
+function run(){const v=KEYS.map(k=>{const el=$('#'+k);return KIND[k]==='num'?parseFloat(el.value):KIND[k]==='sel'?(isNaN(+el.value)?el.value:+el.value):el.value});
+$('#kp').innerHTML=OUTS.map((o,i)=>{let r='—';try{const x=fns[i](...v);r=typeof x==='number'?(Number.isFinite(x)?F[o[2]]?F[o[2]](x):String(x):'—'):String(x)}catch(e){r='—'}const sr=String(r);return '<div class="k"><b'+(sr.length>22?' style="font-size:.95rem;word-break:break-word;white-space:pre-wrap"':'')+'>'+sr.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b><span>'+o[0]+'</span></div>'}).join('')}
+KEYS.forEach(k=>$('#'+k).addEventListener('input',run));run();
+</script></main></body></html>

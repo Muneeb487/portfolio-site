@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Booking System — services, time slots and appointments</title>
+<style>:root{--bg:#f4f6fb;--p:#fff;--t:#111827;--m:#667085;--l:#e4e7ee;--b:#4f46e5;--g:#059669;--r:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--p:#171b25;--t:#e8ecf3;--m:#98a2b3;--l:#273042;--b:#8b83ff;--g:#34d399;--r:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:12px;align-items:center;padding:12px 20px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}h1{font-size:1.1rem;margin:0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--b);color:var(--b);border-radius:99px;padding:2px 8px}
+main{padding:20px;max-width:1200px;margin:auto}button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:7px 11px;max-width:100%}button{cursor:pointer}button.pri{background:var(--b);color:#fff;border-color:var(--b)}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}.k{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px}.k b{display:block;font-size:1.4rem}.k span{color:var(--m);font-size:.85rem}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--l);font-size:.9rem}th{background:color-mix(in srgb,var(--l) 40%,var(--p))}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;min-height:130px}.note{color:var(--m);font-size:.85rem}.err{color:var(--r);font-weight:600}svg text{fill:var(--m);font-size:11px}
+</style></head><body><header><h1>Booking System</h1><span class="badge">Working tool</span></header><main>
+<div class="panel"><div class="row"><select id="sv"></select><input type="date" id="dt"><input id="nm" placeholder="Your name"><button class="pri" id="bk" disabled>Book selected slot</button></div><p class="note" id="msg">Pick a service and a date, then choose a free slot. Booked slots can't be double-booked. Data stays in this browser.</p><div id="sl" class="row"></div></div>
+<div class="panel"><h3 style="margin-top:0">Appointments</h3><table id="t"></table></div>
+<script>const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const SV=[['Consultation',30],['Haircut',45],['Dental check',60],['Tutoring session',60]];let B=ld('bs1',[]),sel=null;
+$('#sv').innerHTML=SV.map((s,i)=>`<option value="${i}">${s[0]} (${s[1]} min)</option>`).join('');const today=new Date().toISOString().slice(0,10);$('#dt').value=today;$('#dt').min=today;
+function slots(){const out=[],sv=SV[+$('#sv').value],d=$('#dt').value;if(!d)return out;const dow=new Date(d+'T00:00').getDay();if(dow===0)return out;
+for(let m=9*60;m+sv[1]<=17*60;m+=30){const s=m,e=m+sv[1];const busy=B.some(b=>b.date===d&&s<b.e&&e>b.s);const past=d===today&&m<=new Date().getHours()*60+new Date().getMinutes();out.push({s,e,free:!busy&&!past})}return out}
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function draw(){const L=slots();$('#sl').innerHTML=L.length?L.map(x=>`<button data-s="${x.s}" ${x.free?'':'disabled'} class="${sel===x.s?'pri':''}">${hm(x.s)}–${hm(x.e)}</button>`).join(''):'<span class="note">Closed on Sundays or no date chosen.</span>';
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sel=+b.dataset.s;$('#bk').disabled=false;draw()});
+$('#t').innerHTML='<tr><th>Date</th><th>Time</th><th>Service</th><th>Name</th><th></th></tr>'+[...B].sort((a,b)=>(a.date+a.s).localeCompare(b.date+b.s,undefined,{numeric:true})).map(b=>`<tr><td>${b.date}</td><td>${hm(b.s)}–${hm(b.e)}</td><td>${E(b.sv)}</td><td>${E(b.nm)}</td><td><button data-x="${b.id}">Cancel</button></td></tr>`).join('');
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{B=B.filter(x=>x.id!=b.dataset.x);sv('bs1',B);draw()})}
+['sv','dt'].forEach(i=>$('#'+i).onchange=()=>{sel=null;$('#bk').disabled=true;draw()});
+$('#bk').onclick=()=>{const nm=$('#nm').value.trim();if(!nm){$('#msg').textContent='Enter your name first.';return}const x=slots().find(y=>y.s===sel);if(!x||!x.free){$('#msg').textContent='That slot is no longer free.';return}
+B.push({id:Date.now(),date:$('#dt').value,s:x.s,e:x.e,sv:SV[+$('#sv').value][0],nm});sv('bs1',B);sel=null;$('#bk').disabled=true;$('#msg').textContent='Booked. See it in the list below.';draw()};draw();
+</script></main></body></html>

@@ -1,7 +1,7 @@
 import './globals.css';
 import Link from 'next/link';
 export const metadata = {
-  title: { default: 'Muhammad Muneeb — Portfolio of concepts and demos', template: '%s · Muhammad Muneeb' },
+  title: { default: 'Muhammad Muneeb — Portfolio Site', template: '%s · Muhammad Muneeb' },
   description: 'Freelance data analysis, BI, web, automation and engineering portfolio. Every project is a labelled concept or simulated demo.',
 };
 export const viewport = { width: 'device-width', initialScale: 1 };

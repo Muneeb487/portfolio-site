@@ -2,7 +2,7 @@
 window.SITE = {
   name: 'Muhammad Muneeb',
   // Where quote requests go. Set at least one of email / formEndpoint.
-  email: '',                 // e.g. 'you@example.com' (opens the visitor's email app with the request filled in)
+  email: 'kmuneeb990@gmail.com',               // e.g. 'you@example.com' (opens the visitor's email app with the request filled in)
   whatsapp: '',              // digits only with country code, e.g. '923001234567'
   formEndpoint: '',          // optional: a form service URL (Formspree, Web3Forms, etc.) that accepts JSON POST
   siteUrl: 'https://muneeb487.github.io/portfolio-site/',

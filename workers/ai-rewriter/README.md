@@ -29,3 +29,30 @@ wrangler deploy
 - The prompt only asks for clearer, more natural writing that keeps meaning, names and numbers. Text is not stored by the worker.
 - `src/index.js` is generated. Edit `handler.js` or the site's `prompt.js`, then run `node build.mjs`.
 - Models and free limits change. Check the current list at developers.cloudflare.com/workers-ai/models and pricing at developers.cloudflare.com/workers-ai/platform/pricing.
+
+## More free providers (Groq, Cerebras, Mistral, OpenRouter, GitHub Models)
+
+The worker tries providers in order and moves to the next one when a provider is out of free requests or fails. Cloudflare Workers AI (above) is the last stop. A provider with no key is skipped, so add only the ones you want.
+
+1. Make a free account and an API key at the provider's site:
+   - Groq: console.groq.com
+   - Cerebras: cloud.cerebras.ai
+   - Mistral: console.mistral.ai (the free tier asks you to allow training on your data)
+   - OpenRouter: openrouter.ai (free models only, about 50 requests a day)
+   - GitHub Models: a GitHub personal access token with the `models:read` permission
+2. In the worker open **Settings → Variables and Secrets**, add each key as a **Secret** with exactly these names: `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, `GITHUB_TOKEN`. Never put keys in the website files.
+3. Paste the new `src/index.js` into the worker editor and deploy again.
+4. Optional variables: `PROVIDERS` (order, default `groq,cerebras,mistral,openrouter,github,cloudflare`) and `<NAME>_MODEL`, for example `GROQ_MODEL`, if a provider retires a model.
+
+Free limits and model names change often; check each provider's page. The response includes a `model` field such as `groq:llama-3.3-70b-versatile` so you can see which one answered.
+
+## Showing the tool on Blogger
+
+Blogger pages are plain HTML, so the simplest safe way is to embed the tool in a frame. In a Blogger post or page choose **HTML view** and paste:
+
+```html
+<iframe src="https://muneeb487.github.io/portfolio-site/demos/natural-writing-rewriter/index.html"
+  title="AI Writing Improver" style="width:100%;height:1100px;border:0;border-radius:12px" loading="lazy" allow="clipboard-write"></iframe>
+```
+
+API keys stay in the worker, never in Blogger. Since the frame loads from `muneeb487.github.io`, that origin in `ALLOWED_ORIGINS` is all the worker needs.

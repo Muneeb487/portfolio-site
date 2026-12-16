@@ -1,0 +1,20 @@
+name = "ai-rewriter"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Sites allowed to call this worker (comma separated). localhost is always allowed for testing.
+ALLOWED_ORIGINS = "https://muneeb487.github.io"
+MODEL = "@cf/google/gemma-4-26b-a4b-it"
+FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8"
+
+# Optional: per-visitor limit (20 requests a minute). Remove the # signs to turn it on.
+# [[ratelimits]]
+# name = "LIMITER"
+# namespace_id = "1001"
+#   [ratelimits.simple]
+#   limit = 20
+#   period = 60

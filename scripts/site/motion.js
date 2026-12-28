@@ -13,7 +13,7 @@
     if (RM) { el.textContent = fmt(to) + suf; return; }
     var t0 = performance.now(), d = 1500;
     (function step(t) {
-      var p = Math.min(1, (t - t0) / d), k = 1 - Math.pow(1 - p, 3);
+      var p = Math.max(0, Math.min(1, (t - t0) / d)), k = 1 - Math.pow(1 - p, 3);
       el.textContent = fmt(to * k) + suf;
       if (p < 1) requestAnimationFrame(step);
     })(t0);

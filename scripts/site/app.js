@@ -38,10 +38,10 @@
     return '<section class="hero-motion">' + aurora() + '<div class="wrap hero-inner">' +
       '<span class="eyebrow fade-up" style="--dl:.05s"><span class="dot"></span><b>Available for freelance work</b><span class="hide-sm">&nbsp;·&nbsp;' + live + ' working tools online</span></span>' +
       '<h1 class="display split">I build <span class="rot" data-words="dashboards|reports|web apps|analyses|calculators"><span>dashboards</span></span><br>that <span class="serif grad">actually</span> work.</h1>' +
-      '<p class="lead fade-up" style="--dl:.95s">I\'m Muhammad Muneeb, a planning engineer turned data analyst and developer. Power BI, SPSS, Excel and the web. Every tool below is real: open one and try it with your own numbers.</p>' +
-      '<div class="actions fade-up" style="--dl:1.1s"><a class="btn mag" href="#/projects">Explore the work <span class="arr">→</span></a><a class="btn ghost mag" href="#/hire">Start a project</a></div>' +
-      '<div class="stats-row fade-up" style="--dl:1.3s"><div><b data-count="' + live + '">0</b>working tools</div><div><b data-count="' + CATS.length + '">0</b>service areas</div><div><b data-count="' + other + '">0</b>labelled concepts</div></div>' +
-      '</div></section>' +
+      '<p class="lead fade-up" style="--dl:.95s">I\'m Muhammad Muneeb, a planning engineer turned data analyst and developer. Power BI, SPSS, Excel and the web. I build and launch real apps, and every tool here works: open one and try it with your own numbers.</p>' +
+      '<div class="actions fade-up" style="--dl:1.1s"><a class="btn mag" href="#/apps" data-jump="apps">See my apps live <span class="arr">↓</span></a><a class="btn ghost mag" href="#/projects">Explore the tools</a><a class="btn ghost mag" href="#/hire">Start a project</a></div>' +
+      '<div class="stats-row fade-up" style="--dl:1.3s"><div><b data-count="' + APPSL.length + '">0</b>live apps</div><div><b data-count="' + live + '">0</b>working tools</div><div><b data-count="' + CATS.length + '">0</b>service areas</div></div>' +
+      '</div></section>' + showcase() +
       '<section class="wall" aria-label="Screenshots of working tools"><div class="mq" style="--dur:70s">' + tiles(WALL.slice(0, half)) + '</div><div class="mq rev" style="--dur:80s">' + tiles(WALL.slice(half)) + '</div></section>' +
       '<section class="sec"><div class="wrap"><div class="sec-head" data-reveal><span class="kicker">What I do</span><h2 class="title">Data, documents and the web, <span class="serif grad">done properly</span>.</h2><p>Each area links to working tools you can open and test, so you can see how I work before you write to me.</p></div><div class="bento">' +
       svc.map(function (s, i) { return '<a class="spot ' + s[0] + '" data-reveal style="--d:' + i + '" href="#/projects?category=' + s[1] + '">' + s[4] + '<h3>' + s[2] + '</h3><p>' + s[3] + '</p><span class="more"><b>' + liveCount(s[1]) + ' working tools</b><span class="arr">→</span></span></a>'; }).join('') +
@@ -52,6 +52,115 @@
       [['Send a short brief', 'Tell me what you have (files, data, a rough idea) and what you need at the end.'], ['Get scope, price and timing', 'I reply with what I will build, a fixed starting price and a delivery date.'], ['Delivery and walkthrough', 'You get the files, a short walkthrough and a revision round to make it fit.']].map(function (s, i) { return '<div class="spot" data-reveal style="--d:' + i * 2 + '"><div class="n">' + (i + 1) + '</div><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>'; }).join('') +
       '</div></div></section>' +
       '<section class="sec"><div class="wrap"><div class="band" data-reveal="scale">' + aurora() + '<h2>Have data that needs a <span class="serif grad">dashboard</span>?</h2><p>Send a brief and get a reply with scope, price and timing. No obligation.</p><div class="actions"><a class="btn mag" href="#/hire">Start a project <span class="arr">→</span></a><a class="btn ghost mag" href="#/projects">Browse the work</a></div></div></div></section>';
+  }
+
+  /* ---------- launched apps: demo players ---------- */
+  var APPSL = window.APPS || (typeof APPS !== 'undefined' ? APPS : []);
+  function au(n) { return 'apps/' + n + '.webp'; }
+  function hostOf(a) { return a.link ? a.link.replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/$/, '') : a.slug + ' · demo'; }
+  var CUR = [[30, 62], [62, 44], [44, 70], [70, 38], [38, 52]];
+  function player(a, big) {
+    var s = a.slides.map(function (x) { return { img: x[0], cap: x[1] }; });
+    if (a.video) s.unshift({ video: a.video, cap: 'Gameplay trailer (muted)' });
+    var stage = s.map(function (x, i) {
+      var c = CUR[i % CUR.length];
+      var inner = x.video ? '<video muted loop playsinline preload="none" poster="' + au(x.video.poster) + '" data-src="apps/' + x.video.src + '" aria-label="' + e(a.name) + ' gameplay video"></video>'
+        : '<img src="' + au(x.img) + '" alt="' + e(a.name + ': ' + x.cap) + '" width="1280" height="723" loading="lazy" decoding="async">';
+      return '<figure class="dp-s' + (i ? '' : ' on') + (x.video ? ' dp-v' : '') + '" data-cap="' + e(x.cap) + '" data-cx="' + c[0] + '" data-cy="' + c[1] + '">' + inner + '</figure>';
+    }).join('');
+    var bars = s.map(function () { return '<i><b></b></i>'; }).join('');
+    return '<div class="demo' + (big ? ' big' : '') + (a.phone ? ' has-phone' : '') + '" data-demo style="--acc:' + a.accent + '">' +
+      '<div class="dp-win"><div class="dp-bar"><span class="dots"><i></i><i></i><i></i></span><span class="dp-url">' + e(hostOf(a)) + '</span><span class="dp-live"><i></i>' + (a.link ? 'Live' : 'Demo') + '</span></div>' +
+      '<div class="dp-stage">' + stage + '<span class="dp-cursor" aria-hidden="true"></span><div class="dp-prog" aria-hidden="true">' + bars + '</div></div>' +
+      '<div class="dp-cap"><b class="dp-n">1/' + s.length + '</b><span class="dp-t">' + e(s[0].cap) + '</span><span class="dp-ctl"><button type="button" data-a="prev" aria-label="Previous screen">‹</button><button type="button" data-a="play" aria-label="Pause demo">❚❚</button><button type="button" data-a="next" aria-label="Next screen">›</button></span></div></div>' +
+      (a.phone ? '<div class="dp-phone" aria-hidden="true"><span class="notch"></span><img src="' + au(a.phone[0]) + '" alt="" width="420" height="756" loading="lazy" decoding="async"></div>' : '') +
+      '</div>';
+  }
+  function appInfo(a, full) {
+    var btns = (a.link ? '<a class="btn mag" href="' + e(a.link) + '" target="_blank" rel="noopener">' + e(a.linkLabel || 'Open') + ' <span class="arr">↗</span></a>' : '') +
+      (full ? '' : '<a class="btn ghost mag" href="#/app/' + a.slug + '">Full demo <span class="arr">→</span></a>');
+    return '<div class="app-info"><span class="kicker">' + e(a.kind) + '</span><h3>' + e(a.name) + '</h3><p class="tagline">' + e(a.tagline) + '</p>' +
+      (full ? '<p class="muted">' + e(a.summary) + '</p>' : '') +
+      '<div class="tech">' + a.tech.map(function (t) { return '<span>' + e(t) + '</span>'; }).join('') + '</div>' +
+      (btns ? '<div class="actions">' + btns + '</div>' : '') + (a.link ? '' : '<p class="note">Watch the gameplay demo above. Play link shared on request.</p>') + '</div>';
+  }
+  function showcase() {
+    return '<section class="sec apps-sec" id="apps"><div class="wrap"><div class="sec-head" data-reveal style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;max-width:none"><div><span class="kicker">Launched products</span><h2 class="title">Apps I built, <span class="serif grad">running live</span>.</h2><p class="muted" style="max-width:620px;margin:0">Real products, not mockups. Each demo plays screens from the live site. Pick one to watch it.</p></div><a class="btn ghost sm" href="#/apps">All ' + APPSL.length + ' with full demos <span class="arr">→</span></a></div>' +
+      '<div class="showcase" data-reveal><div class="sc-tabs" role="tablist" aria-label="Choose an app">' + APPSL.map(function (a, i) { return '<button type="button" role="tab" aria-selected="' + (i ? 'false' : 'true') + '" data-app="' + a.slug + '" style="--acc:' + a.accent + '"><b>' + e(a.name) + '</b><span>' + e(a.kind) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="sc-panel" id="scp">' + scPanel(APPSL[0]) + '</div></div></div></section>';
+  }
+  function scPanel(a) { return '<div class="sc-grid">' + player(a) + appInfo(a) + '</div>'; }
+  function appsPage() {
+    return '<section class="wrap page-head"><div class="crumbs"><a href="#/">Home</a> / Apps</div><h1 class="split">Apps and sites I <span class="serif grad">launched</span></h1><p>' + APPSL.length + ' live products: SaaS apps, a 3D game, learning apps and stores. Every demo plays real screens, so you can see each one working before you open it.</p></section>' +
+      '<div class="wrap app-rows">' + APPSL.map(function (a, i) { return '<article class="app-row" data-reveal id="a-' + a.slug + '">' + player(a) + appInfo(a) + '</article>'; }).join('') + '</div>' +
+      '<section class="sec tight"><div class="wrap"><div class="band" data-reveal="scale">' + aurora() + '<h2>Want an app like these for your <span class="serif grad">business</span>?</h2><p>Send a short brief and get scope, price and timing back.</p><div class="actions"><a class="btn mag" href="#/hire">Start a project <span class="arr">→</span></a></div></div></div></section>';
+  }
+  function appDetail(slug) {
+    var a = APPSL.find(function (x) { return x.slug === slug; });
+    if (!a) return notFound();
+    var steps = a.slides.map(function (x, i) { return '<li><button type="button" data-go="' + (i + (a.video ? 1 : 0)) + '"><img src="' + au(x[0]) + '" alt="" width="320" height="181" loading="lazy"><span><b>Screen ' + (i + 1) + '</b>' + e(x[1]) + '</span></button></li>'; }).join('');
+    return '<section class="wrap page-head"><div class="crumbs"><a href="#/">Home</a> / <a href="#/apps">Apps</a> / ' + e(a.name) + '</div><h1>' + e(a.name) + '</h1><p>' + e(a.tagline) + '</p></section>' +
+      '<div class="wrap"><div data-reveal>' + player(a, true) + '</div>' +
+      '<div class="detail"><div class="prose"><h2>What it does</h2><p class="muted">' + e(a.summary) + '</p><h2>Walkthrough</h2><ol class="steps-list">' + steps + '</ol></div>' +
+      '<aside><h3>Features</h3><ul class="feat">' + a.features.map(function (f) { return '<li>' + e(f) + '</li>'; }).join('') + '</ul><h3>Built with</h3><div class="tech">' + a.tech.map(function (t) { return '<span>' + e(t) + '</span>'; }).join('') + '</div>' +
+      (a.link ? '<div class="actions" style="margin-top:22px"><a class="btn mag" href="' + e(a.link) + '" target="_blank" rel="noopener">' + e(a.linkLabel || 'Open') + ' <span class="arr">↗</span></a></div>' : '') +
+      '<div class="actions" style="margin-top:12px"><a class="btn ghost" href="#/hire">Build something similar <span class="arr">→</span></a></div></aside></div></div>';
+  }
+  var demos = [], dio = null;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function wireDemo(el) {
+    var sl = [].slice.call(el.querySelectorAll('.dp-s')), bars = [].slice.call(el.querySelectorAll('.dp-prog i')), cur = el.querySelector('.dp-cursor');
+    var n = el.querySelector('.dp-n'), t = el.querySelector('.dp-t'), pb = el.querySelector('[data-a=play]');
+    var st = { i: 0, timer: 0, playing: !RM, visible: false, el: el };
+    function dur(i) { var v = sl[i].querySelector('video'); return v ? 17500 : 3800; }
+    function show(i) {
+      st.i = (i + sl.length) % sl.length;
+      sl.forEach(function (s, k) { s.classList.toggle('on', k === st.i); var v = s.querySelector('video'); if (v && k !== st.i) v.pause(); });
+      bars.forEach(function (b, k) { b.className = k < st.i ? 'done' : ''; });
+      n.textContent = (st.i + 1) + '/' + sl.length; t.textContent = sl[st.i].getAttribute('data-cap');
+      if (cur) { cur.style.left = sl[st.i].getAttribute('data-cx') + '%'; cur.style.top = sl[st.i].getAttribute('data-cy') + '%'; cur.classList.remove('tap'); setTimeout(function () { cur.classList.add('tap'); }, 900); }
+      var v = sl[st.i].querySelector('video');
+      if (v && st.visible) { if (!v.src) v.src = v.getAttribute('data-src'); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(st.timer);
+      var b = bars[st.i]; if (b) { b.className = ''; void b.offsetWidth; }
+      if (st.playing && st.visible) { if (b) { b.style.setProperty('--dur', dur(st.i) + 'ms'); b.className = 'run'; } st.timer = setTimeout(function () { show(st.i + 1); }, dur(st.i)); }
+    }
+    function setPlay(p) { st.playing = p; pb.textContent = p ? '❚❚' : '▶'; pb.setAttribute('aria-label', p ? 'Pause demo' : 'Play demo'); var v = sl[st.i].querySelector('video'); if (v) { if (p && st.visible) { if (!v.src) v.src = v.getAttribute('data-src'); v.play().catch(function () {}); } else v.pause(); } schedule(); }
+    el.querySelector('[data-a=prev]').onclick = function () { show(st.i - 1); };
+    el.querySelector('[data-a=next]').onclick = function () { show(st.i + 1); };
+    pb.onclick = function () { setPlay(!st.playing); };
+    if (RM) pb.textContent = '▶';
+    var sx = 0; el.querySelector('.dp-stage').addEventListener('touchstart', function (ev) { sx = ev.touches[0].clientX; }, { passive: true });
+    el.querySelector('.dp-stage').addEventListener('touchend', function (ev) { var dx = ev.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(st.i + (dx < 0 ? 1 : -1)); }, { passive: true });
+    st.show = show; st.vis = function (v) { st.visible = v; var vid = sl[st.i].querySelector('video'); if (vid) { if (v && st.playing) { if (!vid.src) vid.src = vid.getAttribute('data-src'); vid.play().catch(function () {}); } else vid.pause(); } schedule(); };
+    el._demo = st; demos.push(st);
+    if (dio) dio.observe(el); else st.vis(true);
+    show(0);
+    return st;
+  }
+  function wireDemos(root) {
+    demos.forEach(function (d) { clearTimeout(d.timer); }); demos = [];
+    if (dio) dio.disconnect();
+    dio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.target._demo) en.target._demo.vis(en.isIntersecting); }); }, { threshold: 0.25 }) : null;
+    (root || document).querySelectorAll('[data-demo]').forEach(wireDemo);
+    var tabs = document.querySelectorAll('.sc-tabs [data-app]'), scp = document.getElementById('scp');
+    tabs.forEach(function (b) {
+      b.onclick = function () {
+        tabs.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+        var old = scp.querySelector('[data-demo]'); if (old && old._demo) { clearTimeout(old._demo.timer); if (dio) dio.unobserve(old); }
+        scp.innerHTML = scPanel(APPSL.find(function (a) { return a.slug === b.getAttribute('data-app'); }));
+        scp.classList.remove('swap'); void scp.offsetWidth; scp.classList.add('swap');
+        wireDemo(scp.querySelector('[data-demo]'));
+        if (b.scrollIntoView && innerWidth < 760) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      };
+    });
+    document.querySelectorAll('[data-jump]').forEach(function (b) { b.onclick = function (ev) { var t = document.getElementById(b.getAttribute('data-jump')); if (t) { ev.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }; });
+    document.querySelectorAll('[data-go]').forEach(function (b) {
+      b.onclick = function () { var d = document.querySelector('[data-demo]'); if (d && d._demo) { d._demo.show(+b.getAttribute('data-go')); d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+    });
   }
 
   /* ---------- workspace: project browser ---------- */
@@ -185,7 +294,9 @@
   if (mb) mb.onclick = function () { var o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); };
   function route() {
     var h = location.hash.slice(1) || '/', i = h.indexOf('?'), path = i < 0 ? h : h.slice(0, i), q = i < 0 ? '' : h.slice(i + 1).split('#')[0], html, after = null, key = '';
-    if (path === '/' || path === '') { html = home(); }
+    if (path === '/' || path === '') { html = home(); key = 'home'; }
+    else if (path === '/apps') { html = appsPage(); key = 'apps'; }
+    else if (path.indexOf('/app/') === 0) { html = appDetail(decodeURIComponent(path.slice(5))); key = 'apps'; }
     else if (path === '/projects') { html = list(q); after = wireList; key = 'projects'; }
     else if (path.indexOf('/project/') === 0) { html = detail(decodeURIComponent(path.slice(9))); key = 'projects'; }
     else if (path === '/about') { html = about(); key = 'about'; }
@@ -194,9 +305,10 @@
     else { html = notFound(); }
     app.classList.remove('page-enter'); void app.offsetWidth; app.innerHTML = html; app.classList.add('page-enter');
     if (after) after();
-    nav.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === key && key !== 'hire'); });
+    if (key === 'home' || key === 'apps') wireDemos(app);
+    nav.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === key && key !== 'hire' && key !== 'home'); });
     nav.classList.remove('open'); if (mb) mb.setAttribute('aria-expanded', 'false');
-    document.title = (key === 'projects' && path !== '/projects' ? (P.find(function (x) { return '/project/' + x.s === path; }) || { t: 'Project' }).t + ' · ' : key === 'about' ? 'Skills · ' : key === 'hire' ? 'Hire me · ' : key === 'projects' ? 'Work · ' : '') + 'Muhammad Muneeb, data, dashboards and web tools';
+    document.title = (key === 'apps' ? ((APPSL.find(function (x) { return '/app/' + x.slug === path; }) || { name: 'Apps' }).name) + ' · ' : '') + (key === 'projects' && path !== '/projects' ? (P.find(function (x) { return '/project/' + x.s === path; }) || { t: 'Project' }).t + ' · ' : key === 'about' ? 'Skills · ' : key === 'hire' ? 'Hire me · ' : key === 'projects' ? 'Work · ' : '') + 'Muhammad Muneeb, data, dashboards and web tools';
     window.scrollTo(0, 0);
     Motion.init(app); Motion.refresh();
     if (key === 'hire' && /(^|&)pkg=/.test(q)) setTimeout(function () { var f = document.getElementById('form'); if (f) f.scrollIntoView({ behavior: 'smooth' }); }, 350);

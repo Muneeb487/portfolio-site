@@ -280,6 +280,10 @@
       st.setAttribute('data-skill', id); st.innerHTML = labStage(k, di);
       st.classList.remove('swap'); void st.offsetWidth; st.classList.add('swap');
       document.querySelectorAll('.lab-list [data-skill]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-skill') === id ? 'true' : 'false'); });
+      var ls = document.querySelector('.lab-list'), sb = ls && ls.querySelector('[aria-selected=true]');
+      if (sb) { var lr = ls.getBoundingClientRect(), br = sb.getBoundingClientRect(), bh = scroll ? 'smooth' : 'auto';
+        if (innerWidth < 980) ls.scrollTo({ left: ls.scrollLeft + br.left - lr.left - 22, behavior: bh });
+        else if (br.top < lr.top || br.bottom > lr.bottom) ls.scrollTo({ top: ls.scrollTop + br.top - lr.top - 8, behavior: bh }); }
       var dm = st.querySelector('[data-demo]'); if (dm) wireDemo(dm);
       st.querySelectorAll('[data-di]').forEach(function (b) { b.onclick = function () { render(id, +b.getAttribute('data-di')); }; });
       if (scroll && innerWidth < 980) st.scrollIntoView({ behavior: 'smooth', block: 'start' });

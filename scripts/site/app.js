@@ -43,7 +43,7 @@
       '<div class="stats-row fade-up" style="--dl:1.3s"><div><b data-count="' + APPSL.length + '">0</b>live apps</div><div><b data-count="' + live + '">0</b>working tools</div><div><b data-count="' + CATS.length + '">0</b>service areas</div></div>' +
       '</div></section>' + showcase() +
       '<section class="wall" aria-label="Screenshots of working tools"><div class="mq" style="--dur:70s">' + tiles(WALL.slice(0, half)) + '</div><div class="mq rev" style="--dur:80s">' + tiles(WALL.slice(half)) + '</div></section>' +
-      '<section class="sec"><div class="wrap"><div class="sec-head" data-reveal><span class="kicker">What I do</span><h2 class="title">Data, documents and the web, <span class="serif grad">done properly</span>.</h2><p>Each area links to working tools you can open and test, so you can see how I work before you write to me.</p></div><div class="bento">' +
+      '<section class="sec"><div class="wrap"><div class="sec-head" data-reveal><span class="kicker">What I do</span><h2 class="title">Data, documents and the web, <span class="serif grad">done properly</span>.</h2><p>Each area links to working tools you can open and test, so you can see how I work before you write to me.</p><a class="btn ghost sm" href="#/about" style="margin-top:14px">Watch every skill as a live demo <span class="arr">→</span></a></div><div class="bento">' +
       svc.map(function (s, i) { return '<a class="spot ' + s[0] + '" data-reveal style="--d:' + i + '" href="#/projects?category=' + s[1] + '">' + s[4] + '<h3>' + s[2] + '</h3><p>' + s[3] + '</p><span class="more"><b>' + liveCount(s[1]) + ' working tools</b><span class="arr">→</span></span></a>'; }).join('') +
       '</div></div></section>' +
       '<div class="words" aria-hidden="true" style="--dur:50s"><div class="track">' + (function () { var w = '<b>Power BI</b><i>✦</i><em>dashboards</em><i>✦</i><b>SPSS</b><i>✦</i><em>research</em><i>✦</i><b>Excel</b><i>✦</i><em>automation</em><i>✦</i><b>Planning</b><i>✦</i><em>cost control</em><i>✦</i><b>PowerPoint</b><i>✦</i><em>reports</em><i>✦</i><b>Web apps</b><i>✦</i>'; return w + w; })() + '</div></div>' +
@@ -247,12 +247,49 @@
   }
 
   /* ---------- skills ---------- */
-  function about() {
-    return '<section class="wrap page-head"><div class="crumbs"><a href="#/">Home</a> / Skills</div><h1 class="split">Skills and <span class="serif grad">services</span></h1><p>An honest map of what I offer. Each area is marked by how much of it is proven experience and how much is newer, practice-level work.</p></section><div class="wrap">' +
-      '<div class="legend" data-reveal><span class="lvl demonstrated">demonstrated</span> backed by work or qualifications <span class="lvl developing">developing</span> offered, with practice builds <span class="lvl conceptual">conceptual</span> showcase only</div>' +
-      '<div class="two">' + ANALYSIS.map(function (a, i) { return '<div class="panel spot" data-reveal style="--d:' + i + '"><h3>' + e(a.title) + '</h3><ul class="feat">' + a.items.map(function (x) { return '<li>' + e(x[0].replace(/\s*\(stack not specified\)/, '')) + ' <span class="lvl ' + x[1] + '">' + x[1] + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' +
+  /* ---------- skills demo lab ---------- */
+  var SKL = typeof SKILLS !== 'undefined' ? SKILLS : [];
+  function skillDemo(d) {
+    if (d[0] === 'app') { var a = APPSL.find(function (x) { return x.slug === d[1]; }); return a ? { kind: 'app', a: a, name: a.name, img: au(a.slides[0][0]) } : null; }
+    var p = P.find(function (x) { return x.s === d[1]; }); return p ? { kind: 'tool', p: p, name: p.t, img: img(p) } : null;
+  }
+  function labStage(k, di) {
+    var ds = k.demos.map(skillDemo).filter(Boolean), d = ds[di] || ds[0];
+    var tabs = '<div class="lab-tabs" role="tablist" aria-label="Demos for ' + e(k.name) + '">' + ds.map(function (x, i) { return '<button type="button" role="tab" data-di="' + i + '" aria-selected="' + (x === d ? 'true' : 'false') + '"><img src="' + x.img + '" alt="" width="96" height="60" loading="lazy"><span><b>' + e(x.name) + '</b><em>' + (x.kind === 'app' ? 'My live product' : 'Working sample') + '</em></span></button>'; }).join('') + '</div>';
+    var body;
+    if (d.kind === 'app') {
+      body = player(d.a) + '<div class="lab-foot"><span class="lab live">My live product</span><span class="muted">' + e(d.a.tagline) + '</span>' + (d.a.link ? '<a class="btn sm mag" href="' + e(d.a.link) + '" target="_blank" rel="noopener">' + e(d.a.linkLabel || 'Open') + ' <span class="arr">↗</span></a>' : '') + '<a class="btn ghost sm" href="#/app/' + d.a.slug + '">Full demo <span class="arr">→</span></a></div>';
+    } else {
+      body = '<div class="dp-win lab-win"><div class="dp-bar"><span class="dots"><i></i><i></i><i></i></span><span class="dp-url">' + e(d.p.t) + '</span><span class="dp-live"><i></i>Running</span></div><div class="lab-frame"><iframe src="' + e(d.p.dm) + '" title="' + e(d.p.t) + ' working demo" loading="lazy"></iframe></div></div>' +
+        '<div class="lab-foot"><span class="lab demo">Sample demo</span><span class="muted">' + e(d.p.g || d.p.m) + '. Runs on sample data or what you type, in your browser.</span><a class="btn ghost sm" href="#/project/' + d.p.s + '">Open full screen <span class="arr">→</span></a></div>';
+    }
+    return '<div class="lab-head"><div><span class="lvl ' + k.level + '">' + k.level + '</span><h2>' + e(k.name) + '</h2><p class="muted">' + e(k.blurb) + '</p></div><a class="btn sm mag" href="#/hire">Hire me for this <span class="arr">→</span></a></div>' + tabs + '<div class="lab-body">' + body + '</div>';
+  }
+  function about(q) {
+    var sel = new URLSearchParams(q || '').get('skill'), k0 = SKL.find(function (k) { return k.id === sel; }) || SKL[0];
+    return '<section class="wrap page-head"><div class="crumbs"><a href="#/">Home</a> / Skills</div><h1 class="split">Every skill, <span class="serif grad">as a live demo</span></h1><p>Pick a skill and watch it work. Green tags are my own live products; the others are working sample tools that run on sample data in your browser. Levels are honest: how much is proven experience and how much is newer work.</p></section><div class="wrap">' +
+      '<div class="legend" data-reveal><span class="lvl demonstrated">demonstrated</span> backed by work, live products or qualifications <span class="lvl developing">developing</span> offered, with working builds <span class="lvl conceptual">conceptual</span> showcase only</div>' +
+      '<div class="skill-lab" data-reveal><div class="lab-list" role="tablist" aria-label="Skills">' + SKL.map(function (k) { return '<button type="button" role="tab" data-skill="' + k.id + '" aria-selected="' + (k === k0 ? 'true' : 'false') + '"><b>' + e(k.name) + '</b><span class="lvl ' + k.level + '">' + k.level + '</span><em>' + k.demos.length + (k.demos.length > 1 ? ' demos' : ' demo') + '</em></button>'; }).join('') + '</div><div class="lab-stage" id="labst" data-skill="' + k0.id + '">' + labStage(k0, 0) + '</div></div>' +
       '<div class="sec-head" data-reveal style="margin:70px 0 20px"><span class="kicker">All areas</span><h2 class="title" style="font-size:clamp(1.5rem,3vw,2.2rem)">' + CATS.length + ' service areas</h2></div><div class="tbl" data-reveal><table><thead><tr><th>Area</th><th>Level</th><th>Working tools</th></tr></thead><tbody>' + CATS.map(function (c) { return '<tr><td><a href="#/projects?category=' + c.slug + '">' + e(c.name) + '</a></td><td><span class="lvl ' + c.skill + '">' + c.skill + '</span></td><td>' + liveCount(c.slug) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
   }
+  function wireLab() {
+    var st = document.getElementById('labst'); if (!st) return;
+    function render(id, di, scroll) {
+      var k = SKL.find(function (x) { return x.id === id; }); if (!k) return;
+      var old = st.querySelector('[data-demo]'); if (old && old._demo) clearTimeout(old._demo.timer);
+      st.setAttribute('data-skill', id); st.innerHTML = labStage(k, di);
+      st.classList.remove('swap'); void st.offsetWidth; st.classList.add('swap');
+      document.querySelectorAll('.lab-list [data-skill]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-skill') === id ? 'true' : 'false'); });
+      var dm = st.querySelector('[data-demo]'); if (dm) wireDemo(dm);
+      st.querySelectorAll('[data-di]').forEach(function (b) { b.onclick = function () { render(id, +b.getAttribute('data-di')); }; });
+      if (scroll && innerWidth < 980) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try { history.replaceState(null, '', '#/about?skill=' + id); } catch (x) {}
+    }
+    document.querySelectorAll('.lab-list [data-skill]').forEach(function (b) { b.onclick = function () { render(b.getAttribute('data-skill'), 0, true); }; });
+    render(st.getAttribute('data-skill'), 0, false);
+  }
+
+
 
   /* ---------- hire ---------- */
   function hire(q) {
@@ -299,13 +336,13 @@
     else if (path.indexOf('/app/') === 0) { html = appDetail(decodeURIComponent(path.slice(5))); key = 'apps'; }
     else if (path === '/projects') { html = list(q); after = wireList; key = 'projects'; }
     else if (path.indexOf('/project/') === 0) { html = detail(decodeURIComponent(path.slice(9))); key = 'projects'; }
-    else if (path === '/about') { html = about(); key = 'about'; }
+    else if (path === '/about') { html = about(q); after = wireLab; key = 'about'; }
     else if (path === '/hire') { html = hire(q); after = wireHire; key = 'hire'; }
     else if (path === '/admin') { html = admin(); }
     else { html = notFound(); }
     app.classList.remove('page-enter'); void app.offsetWidth; app.innerHTML = html; app.classList.add('page-enter');
+    wireDemos(app);
     if (after) after();
-    if (key === 'home' || key === 'apps') wireDemos(app);
     nav.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === key && key !== 'hire' && key !== 'home'); });
     nav.classList.remove('open'); if (mb) mb.setAttribute('aria-expanded', 'false');
     document.title = (key === 'apps' ? ((APPSL.find(function (x) { return '/app/' + x.slug === path; }) || { name: 'Apps' }).name) + ' · ' : '') + (key === 'projects' && path !== '/projects' ? (P.find(function (x) { return '/project/' + x.s === path; }) || { t: 'Project' }).t + ' · ' : key === 'about' ? 'Skills · ' : key === 'hire' ? 'Hire me · ' : key === 'projects' ? 'Work · ' : '') + 'Muhammad Muneeb, data, dashboards and web tools';

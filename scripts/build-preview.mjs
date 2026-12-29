@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CATEGORIES } from '../lib/catalog.mjs';
 import { generateProjects } from '../lib/generate.mjs';
-import { ANALYSIS } from '../lib/skills.mjs';
+import { ANALYSIS, SKILLS } from '../lib/skills.mjs';
 import { REAL } from '../lib/real-projects.mjs';
 import { APPS } from '../lib/apps.mjs';
 const out = process.argv[2] || 'preview.html';
@@ -30,7 +30,7 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <header class="glass-head"><div class="pill"><a href="#/" class="logo"><i aria-hidden="true"></i>Muhammad Muneeb</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav"><a href="#/apps" data-nav="apps">Apps</a><a href="#/projects" data-nav="projects">Work</a><a href="#/about" data-nav="about">Skills</a><a href="#/hire" class="cta" data-nav="hire">Hire me</a></nav></div></header>
 <main id="app"></main>
 <footer class="foot"><div class="wrap"><span>© Muhammad Muneeb. Tools run in your browser on sample data or your own input. Concepts and simulated demos are labelled; no client names, testimonials or results are claimed.</span><nav><a href="#/apps">Apps</a><a href="#/projects">Work</a><a href="#/about">Skills</a><a href="#/hire">Hire me</a><a href="https://github.com/Muneeb487/portfolio-site" rel="noopener">Source</a></nav></div></footer>
-<script>var CATS=${J(cats)},P=${J(data)},ANALYSIS=${J(ANALYSIS)},WALL=${J(order)},PICKS=${J(PICKS)},APPS=${J(APPS)};</script>
+<script>var CATS=${J(cats)},P=${J(data)},ANALYSIS=${J(ANALYSIS)},WALL=${J(order)},PICKS=${J(PICKS)},APPS=${J(APPS)},SKILLS=${J(SKILLS)};</script>
 <script>${gen.replace(/export /g, '')}
 ${strip('lib/mockup.mjs')}</script>
 <script>${read('motion.js')}</script>
